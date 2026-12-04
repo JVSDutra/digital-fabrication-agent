@@ -1,14 +1,28 @@
 # Demo completa: flange paramétrica + pino + montagem + desenho + exportações.
 # Rode dentro da ferramenta `execute_python` do servidor MCP do SolidWorks (variável global `sw`).
-# Ajuste OUT antes de rodar. Testado no SOLIDWORKS 2025 (33.1) com templates em português.
-import os, win32com.client, pythoncom
+# SOLIDWORKS_DEMO_OUT pode indicar uma pasta absoluta NOVA; nunca sobrescreve uma rodada anterior.
+# Geometria testada historicamente no SOLIDWORKS 2025 (33.1), templates em português.
+import os, tempfile, uuid
+import win32com.client, pythoncom
 
-OUT = r"C:\temp\solidworks-agent-demo"          # pasta de saída (criada se não existir)
+if not __debug__:
+    raise RuntimeError('Execute sem -O: as verificações geométricas usam assert.')
+if globals().get('sw') is None:
+    raise RuntimeError('Execute no contexto do MCP, com sw conectado e código aprovado.')
+OUT = os.environ.get('SOLIDWORKS_DEMO_OUT')
+if OUT is None:
+    OUT = os.path.join(tempfile.gettempdir(), 'solidworks-agent-demo-' + uuid.uuid4().hex)
+if not os.path.isabs(OUT) or (os.name == 'nt' and not os.path.splitdrive(OUT)[0]):
+    raise ValueError('SOLIDWORKS_DEMO_OUT deve ser um caminho absoluto para uma pasta nova.')
+OUT = os.path.abspath(OUT)
+# Guarda antes de qualquer operação COM. Uma pasta existente (até vazia) bloqueia a execução.
+os.makedirs(OUT, exist_ok=False)
+print('Nova rodada:', OUT)
 mm = 0.001
 NULL = win32com.client.VARIANT(pythoncom.VT_DISPATCH, None)
 BYREF = lambda: win32com.client.VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
-os.makedirs(os.path.join(OUT, "saidas"), exist_ok=True)
-os.makedirs(os.path.join(OUT, "prints"), exist_ok=True)
+os.makedirs(os.path.join(OUT, "saidas"))
+os.makedirs(os.path.join(OUT, "prints"))
 
 
 def novo(tipo):  # 8 = peça, 9 = montagem, 10 = desenho (template padrão do usuário, qualquer idioma)

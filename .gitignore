@@ -1,9 +1,21 @@
 # Saídas de CAD não entram (o PDF e as imagens de docs/ entram)
 *.SLDPRT
+*.sldprt
 *.SLDASM
+*.sldasm
 *.SLDDRW
+*.slddrw
 *.STL
+*.stl
 *.STEP
+*.step
+*.stp
+*.STP
+*.3mf
+*.gcode
 ~$*
 __pycache__/
 .env
+.env.*
+.venv/
+*.log

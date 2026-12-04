@@ -1,6 +1,6 @@
 ---
 name: solidworks-agent
-description: "Opera o SolidWorks aberto no Windows pelo servidor MCP local (API COM) para criar, editar, conferir e exportar peças, montagens e desenhos (STL, STEP, PDF). Use sempre que o pedido envolver SolidWorks, CAD, peça, montagem, desenho técnico, equações ou exportação de modelo."
+description: "Opera o SolidWorks aberto no Windows pelo servidor MCP local (API COM) para criar, editar, conferir e exportar peças, montagens e desenhos (STL, STEP, PDF). Use para tarefas explicitamente no SolidWorks; outros aplicativos CAD exigem suas próprias interfaces."
 ---
 
 # Agente do SolidWorks
@@ -14,7 +14,7 @@ description: "Opera o SolidWorks aberto no Windows pelo servidor MCP local (API 
 1. `connect_solidworks` primeiro, sempre (sem isso outras ferramentas falham com `'NoneType' object is not callable`).
 2. Confirme com a pessoa: peça nova, peça aberta ou cópia de teste; unidade `mm`.
 3. **Não sobrescreva** arquivo existente sem confirmação. Antes de editar, salve uma cópia (`Item_V0.x.0-bkp-AAAA-MM-DD`).
-4. `execute_python` roda código arbitrário com as permissões do usuário: mostre o trecho quando ele apagar, mover ou sobrescrever arquivos.
+4. `execute_python` roda código arbitrário com as permissões do usuário: apresente o código exato e obtenha aprovação antes de executá-lo. Prefira ferramentas específicas quando atenderem à tarefa. A skill não é uma sandbox nem restringe tecnicamente o servidor.
 5. Modele em passos pequenos e **confira cada passo com números**: caixa (`GetPartBox`), volume e massa (`Extension.CreateMassProperty`), contagem de faces cilíndricas, interferência. Exporte um PNG (`SaveAs3(...png)`) e leia a imagem quando a forma importar.
 6. Dê nomes legíveis às features (`f.Name = 'Placa_Base'`) e dirija as medidas principais por variáveis globais e equações.
 7. Exporte o que foi pedido (STL/STEP/PDF) e relate o que foi conferido e o que não foi.
@@ -39,7 +39,7 @@ description: "Opera o SolidWorks aberto no Windows pelo servidor MCP local (API 
 - **Montagem sem mates:** `AddComponent5` + `Transform2`. `MathUtility.CreateTransform` falha por late binding; chame tipado: `mu._oleobj_.InvokeTypes(mu._oleobj_.GetIDsOfNames('CreateTransform'), 0, 1, (9, 0), ((12, 1),), arr)`.
 - **Interferência:** `InterferenceDetectionManager` (`TreatCoincidenceAsInterference = False`, `GetInterferences`, `Done()`). Faça uma contraprova com sobreposição proposital.
 - **Desenho:** `Create3rdAngleViews2`, `CreateDrawViewFromModelView3`, `InsertModelAnnotations3`; a vista isométrica nasce em escala 1:1, iguale à das outras. Geometria sem cota no sketch não ganha cota no desenho.
-- **Dois arquivos com o mesmo nome** não abrem juntos: `sw.CloseAllDocuments(True)` antes de trocar de pasta.
+- **Dois arquivos com o mesmo nome** podem conflitar na sessão: identifique os documentos e peça ao operador para resolver a colisão antes de trocar de pasta. Não use `CloseAllDocuments` nem descarte alterações como contorno automático.
 - **Diálogos modais** (Equations, avisos) travam a API e não saem em print: feche antes de operar.
 
 ## Proibições
