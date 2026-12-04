@@ -1,14 +1,28 @@
-# solidworks-agent
+# Digital Fabrication Agent
 
-**Automação paramétrica com conferência geométrica na sua sessão do SolidWorks**
+**Um agente para projetar, conferir e preparar fabricação entre ferramentas**
 
 ![Windows](https://img.shields.io/badge/plataforma-Windows-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
-Um agente de IA (Claude Code, Codex ou outro compatível com MCP) que opera o **SolidWorks aberto na sua máquina**. Ele modela peças, monta conjuntos, dirige medidas por equações, confere massa e interferência e exporta STL, STEP e PDF. Tudo é feito pela API oficial do SolidWorks, com conferência numérica a cada passo.
+Base de skills para CAD e fabricação digital: SolidWorks, Blender, KiCad, FlatCAM/Candle e OrcaSlicer/Bambu Studio. O agente recebe o objetivo, escolhe as interfaces disponíveis, prepara artefatos e confere os resultados. A implementação com evidência geométrica histórica é a demo SolidWorks; os demais fluxos são procedimentos documentados e ainda precisam de ensaios funcionais.
 
-> *English summary:* an AI-agent skill + tested example for driving a running SolidWorks instance through a local MCP server (COM API): parametric parts, assemblies, interference checks, drawings and exports. Docs are in Portuguese; code comments too.
+> *English summary:* a digital-fabrication skill collection for CAD, mesh processing, PCB/CAM and slicing. The existing SolidWorks demo has historical execution evidence; the other workflows are not yet end-to-end validated. Docs and code comments are in Portuguese.
+
+O nome do produto foi ampliado. O endereço GitHub e o diretório de clone ainda usam `solidworks-agent`; links e instalações anteriores continuam válidos. Renomear o repositório remoto é uma etapa de publicação separada.
+
+## Fluxos de fabricação digital
+
+- [digital-fabrication](skill/digital-fabrication/SKILL.md): coordenação entre requisitos, modelagem, validação e fabricação.
+- [solidworks-agent](skill/solidworks-agent/SKILL.md): CAD paramétrico e montagens; preserva o nome da skill existente.
+- [blender-fabrication](skill/blender-fabrication/SKILL.md): malhas, escala e renderização técnica.
+- [pcb-cam](skill/pcb-cam/SKILL.md): revisão KiCad e preparação CAM, sem atuação implícita de CNC.
+- [slicer-fabrication](skill/slicer-fabrication/SKILL.md): OrcaSlicer prioritário, Bambu Studio alternativo, perfis e encaminhamento à impressora conforme autorização e integração homologada.
+
+[Plano de três exemplos graduais](examples/README.md) · [Arquitetura e consumo por outros repositórios](docs/fabricacao-digital.md)
+
+O restante deste README documenta a integração SolidWorks existente. As instruções de servidor e teste abaixo não instalam automaticamente os outros aplicativos ou MCPs.
 
 📄 **[Habilidades e teste completo (PDF)](docs/habilidades-solidworks.pdf)**
 
@@ -142,4 +156,4 @@ MIT (veja `LICENSE`). SolidWorks é marca registrada da Dassault Systèmes; este
 
 ## Histórico
 
-- **04/12/2026:** publicação inicial da skill e demo; revisão de documentação, aprovação de código e proteção de saída. A alteração de proteção recebeu verificações isoladas; o teste geométrico completo continua sendo o registro histórico indicado acima.
+- **04/12/2026:** publicação inicial SolidWorks, proteção de saída e ampliação local para Digital Fabrication Agent. Quatro skills genéricas e três exemplos planejados adicionados; nenhum novo exemplo foi apresentado como executado.
