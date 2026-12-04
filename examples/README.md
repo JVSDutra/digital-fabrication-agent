@@ -1,36 +1,19 @@
-# Três exemplos de fabricação digital: plano de demonstração
+# Exemplos
 
-Os exemplos abaixo estão **planejados**, não executados. A demo `flange_demo.py` existente mantém sua evidência histórica separada.
+Os três exemplos do tutorial do [README](../README.md), executados no computador em 04/12/2026. Nada foi impresso nem fresado. Cada script grava só numa pasta nova e confere os resultados com `assert`.
 
-## 1. Simples — cupom de encaixe e calibração
+| Script | Exemplo | Programa | O que faz |
+|---|---|---|---|
+| `flange_demo.py` | teste rápido | SolidWorks (MCP `execute_python`) | flange com equações, pino, montagem, interferência, desenho em PDF, STL/STEP |
+| `orca_mcp_client.py` | 1 a 3 | OrcaSlicer nightly | cliente do MCP nativo do Orca, com lista fechada de comandos e sem operações de impressora |
+| `orca_coupon.py`, `orca_complete_coupon.py` | 1 | OrcaSlicer (aba Design) | cupom de folgas, edição paramétrica, marcas, fatiamento |
+| `compare_bambu.py` | 1 a 3 | Bambu Studio CLI | fatia um 3MF gerado no Orca para comparar estimativas |
+| `orca_example_support.py` | 2 (versão Orca) | OrcaSlicer (aba Design) | suporte articulado com duas poses e contraprova |
+| `solidworks_suporte_parametrico.py` | 2 | SolidWorks (COM) | suporte com arquivo de parâmetros, mates, giro, pino retirado e duas variações |
+| `make_indicator_pcb.py` | 3 | Python do KiCad 10 | gera esquemático e PCB do módulo indicador |
+| `solidworks_caixa_pcb.py` | 3 | SolidWorks (COM) | caixa e tampa em volta do STEP da PCB, interferência e contraprova |
+| `orca_example_enclosure.py` | 3 (versão Orca) | OrcaSlicer (aba Design) | caixa feita no CAD do Orca; superada pela do SolidWorks para placa de 2 mm |
+| `cam/*.py` | 3 | FlatCAM 8.991 | CAM com a biblioteca de `config/`, exportação rastreada e validação dos G-codes |
+| `render_models.py` | apoio | Blender | render técnico e envelope de STLs |
 
-**Pedido:** “Crie um cupom com três folgas identificadas e prepare a impressão no perfil equilibrado.”
-
-- Cadeia: SolidWorks → STL/3MF → OrcaSlicer, repetindo o fatiamento em Bambu Studio como comparação de compatibilidade.
-- Geometria pequena: pino/rasgo, três folgas configuráveis e identificação legível; sem copiar tolerâncias de uma oficina como valor universal.
-- Evidências: dimensões/unidade, volumes e três folgas, camada/orientação, estimativas e perfis resolvidos.
-- Critério de sucesso: artefatos reproduzíveis e medidas digitais corretas; calibração física só depois de imprimir e medir os encaixes.
-
-## 2. Intermediário — suporte ajustável com montagem
-
-**Pedido:** “Projete um suporte articulado de sensor, confira a montagem e prepare as peças para impressão.”
-
-- Cadeia: SolidWorks paramétrico + montagem → Blender para vistas técnicas → Orca/Bambu para orientação e suportes.
-- Duas peças estruturais e elemento de fixação; equações dirigem medidas; verificar dois extremos de ajuste e uma contraprova de colisão.
-- Evidências: dimensões, massa/volume/material, interferência e posição, escala de exportação, renders e avisos do fatiador.
-- Critério de sucesso: montagem e ajuste digital demonstrados; o render não substitui interferência. Ensaio de carga/folga continua físico.
-
-## 3. Avançado — módulo eletrônico com caixa e PCB fabricável
-
-**Pedido:** “Prepare um módulo sensor com PCB, caixa, fixação e pacote de fabricação.”
-
-- Cadeia: KiCad (placa pequena) → STEP para referências mecânicas → caixa/tampa no SolidWorks → Blender para documentação → fatiamento; Gerber/Excellon → FlatCAM → pré-visualização no Candle, sem corte automático.
-- Compatibilizar conectores, furos, altura dos componentes e acesso de montagem; manter uma origem/unidade documentada em todas as conversões.
-- Evidências: ERC/DRC e revisão elétrica, folgas eletromecânicas, interferência, perfis de impressão, origem/fresa/profundidades de CAM e manifesto de hashes.
-- Critério de sucesso: pacote coerente e verificável. ERC/DRC limpos e envelope aparente não comprovam funcionamento elétrico nem segurança CNC.
-
-## Contrato comum das demonstrações
-
-Cada exemplo deve ter script, requisitos, parâmetros, versões, saídas, asserts/checks e relatório curto com limitações. Use somente designs genéricos publicáveis, sem dados privados de produtos/oficinas.
-
-Impressão é uma extensão optativa após validar modelo, perfil, integração e condição da máquina. O comando explícito do operador pode autorizar o job completo; não ligar impressora/CNC como efeito de rodar os testes. Nenhum dos três exemplos inicia automaticamente hardware nesta fase de planejamento.
+Os parâmetros de CAM em `config/ttc450-ferramentas.json` são de uma máquina específica; meça e substitua pelos da sua.

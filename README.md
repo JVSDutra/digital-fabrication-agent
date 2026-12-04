@@ -1,76 +1,71 @@
 # Digital Fabrication Agent
 
-**Um agente para projetar, conferir e preparar fabricação entre ferramentas**
+**Skills para um agente de IA projetar, conferir e preparar fabricação digital: CAD, PCB, CAM e fatiamento**
 
 ![Windows](https://img.shields.io/badge/plataforma-Windows-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
-Base de skills para CAD e fabricação digital: SolidWorks, Blender, KiCad, FlatCAM/Candle e OrcaSlicer/Bambu Studio. O agente recebe o objetivo, escolhe as interfaces disponíveis, prepara artefatos e confere os resultados. A implementação com evidência geométrica histórica é a demo SolidWorks; os demais fluxos são procedimentos documentados e ainda precisam de ensaios funcionais.
+Você descreve a peça ou o módulo, e o agente faz a cadeia de trabalho: modela no SolidWorks, confere medidas e interferências, exporta, fatia para impressão 3D e prepara a fresagem da placa no FlatCAM. Cada etapa termina com números conferidos e imagens. **O agente para antes da máquina:** imprimir, fresar ou mover uma CNC exige uma pessoa e autorização específica.
 
-> *English summary:* a digital-fabrication skill collection for CAD, mesh processing, PCB/CAM and slicing. The existing SolidWorks demo has historical execution evidence; the other workflows are not yet end-to-end validated. Docs and code comments are in Portuguese.
+> *English summary:* agent skills for digital fabrication on Windows (SolidWorks, KiCad, FlatCAM, OrcaSlicer/Bambu Studio, Blender). Three worked examples with scripts, checks and screenshots. Nothing is sent to a machine. Docs are in Portuguese.
 
-O nome do produto foi ampliado. O endereço GitHub e o diretório de clone ainda usam `solidworks-agent`; links e instalações anteriores continuam válidos. Renomear o repositório remoto é uma etapa de publicação separada.
+[O que dá para fazer](#o-que-dá-para-fazer) · [Como funciona](#como-funciona) · [Instalação](#instalação) · [Tutorial](#tutorial-três-exemplos) · [Como pedir](#como-pedir-ao-agente) · [Limites](#limites-e-segurança)
 
-## Fluxos de fabricação digital
-
-- [digital-fabrication](skill/digital-fabrication/SKILL.md): coordenação entre requisitos, modelagem, validação e fabricação.
-- [solidworks-agent](skill/solidworks-agent/SKILL.md): CAD paramétrico e montagens; preserva o nome da skill existente.
-- [blender-fabrication](skill/blender-fabrication/SKILL.md): malhas, escala e renderização técnica.
-- [pcb-cam](skill/pcb-cam/SKILL.md): revisão KiCad e preparação CAM, sem atuação implícita de CNC.
-- [slicer-fabrication](skill/slicer-fabrication/SKILL.md): OrcaSlicer prioritário, Bambu Studio alternativo, perfis e encaminhamento à impressora conforme autorização e integração homologada.
-
-[Plano de três exemplos graduais](examples/README.md) · [Arquitetura e consumo por outros repositórios](docs/fabricacao-digital.md)
-
-O restante deste README documenta a integração SolidWorks existente. As instruções de servidor e teste abaixo não instalam automaticamente os outros aplicativos ou MCPs.
-
-📄 **[Habilidades e teste completo (PDF)](docs/habilidades-solidworks.pdf)**
-
-[Visão geral](#o-que-tem-aqui) · [Arquitetura](#como-funciona) · [Instalação](#instalação) · [Evidências](#compatibilidade-e-evidências) · [Segurança](#limites-e-segurança) · [Documentação](docs/README.md)
-
-| Flange paramétrica | Montagem com pino | Folha de desenho |
+| Suporte paramétrico com mates | Caixa para a PCB do KiCad | Gerbers e G-code no FlatCAM |
 |---|---|---|
-| ![flange](docs/img/flange.png) | ![conjunto](docs/img/conjunto.png) | ![desenho](docs/img/desenho.png) |
+| ![Suporte com o braço girado 45° no SolidWorks](docs/img/ex2-braco-45.png) | ![Caixa com a PCB e a tampa afastada](docs/img/ex3-caixa-aberta.png) | ![FlatCAM com Gerbers e trajetórias](docs/img/ex3-flatcam.png) |
+| *Exemplo 2: o braço gira no pino pelos mates; base em verde-azulado, braço em laranja.* | *Exemplo 3: caixa feita em volta do modelo 3D da placa exportado do KiCad.* | *Exemplo 3: Gerbers importados no FlatCAM e as trajetórias de isolação, furação e recorte.* |
 
-## O que tem aqui
+## O que dá para fazer
 
-| Pasta | Conteúdo |
-|---|---|
-| `skill/solidworks-agent/SKILL.md` | A skill: fluxo de trabalho, regras de segurança, o que adaptar à sua oficina e as **lições** (contornos testados para as armadilhas da API). |
-| `examples/flange_demo.py` | Demo de ponta a ponta. Faz uma flange com 8 features, equações, material, um pino por revolução, a montagem com checagem de interferência (com contraprova), o desenho em PDF e os arquivos STL e STEP. Cada etapa tem `assert`. |
-| `docs/` | O PDF de habilidades, o HTML de origem e `montar_pdf.py`, que o regenera a partir das saídas da demo. |
-| `AGENTS.md` | Instruções para contribuir neste repositório, sem configurar ou operar automaticamente o SolidWorks. |
+| Etapa | Programa | Interface usada | Situação |
+|---|---|---|---|
+| Peças, montagens, equações, mates, interferência, STL/STEP | SolidWorks 2025 | Servidor MCP local + API COM (pywin32) | **Testado** nos exemplos 2 e 3 |
+| Modelagem simples dentro do fatiador | OrcaSlicer nightly (aba Design) | MCP nativo do Orca | **Testado** no exemplo 1 |
+| Fatiamento e estimativas | OrcaSlicer; Bambu Studio | MCP do Orca; CLI do Bambu (a partir de 3MF) | **Testado** (só fatiamento) |
+| Esquemático, PCB, ERC/DRC, Gerber, Excellon, STEP | KiCad 10 | `kicad-cli` | **Testado** no exemplo 3 |
+| Isolação, furação, recorte, G-code | FlatCAM 8.991 | Tcl em modo headless | **Testado** (sem fresar) |
+| Envio para a CNC | Candle | — | **Fora do escopo** |
+| Malhas e renders | Blender | `--background --python` | Documentado; usado só para render |
 
-O servidor MCP **não** está neste repositório. Ele é o [alisamsam/solidworks-mcp](https://github.com/alisamsam/solidworks-mcp) (MIT, de Samsaam Ali Baig).
+"Testado" quer dizer que o script rodou nesta máquina, com conferências numéricas. Não quer dizer que a peça foi fabricada ou aprovada.
 
 ## Como funciona
 
 ```
-Agente de IA ──► Skill (regras + lições) ──► Servidor MCP local ──► API COM (pywin32) ──► SolidWorks aberto
+Você ──► Agente (Claude Code, Codex...) ──► Skill (regras + lições) ──► Interface do programa ──► Programa aberto
+                                                                         MCP, API COM ou CLI
 ```
 
-As ferramentas prontas do MCP cobrem o básico: sketch, extrusão, corte e salvar. Para o resto, o agente usa `execute_python`, que roda Python dentro do servidor com a variável `sw` (o SolidWorks) e acesso à API completa. A tabela de habilidades no PDF mostra o que funcionou direto e o que precisou de contorno no teste de 04/12/2026, no SOLIDWORKS 2025 (33.1.2).
+- **Skill** é um arquivo `SKILL.md` com o passo a passo, as regras de segurança e as **lições**: contornos já testados para as armadilhas de cada API. É isso que evita repetir o mesmo erro na próxima vez.
+- **Interface** é o que o agente usa para mexer no programa. Prefira a CLI ou a API oficial; um MCP dá acesso à sessão aberta.
+- **Scripts dos exemplos** são o ponto de partida para seus projetos: cada etapa tem `assert`, então um erro aparece na hora, não na peça impressa.
 
-## Compatibilidade e evidências
-
-| Componente | Evidência | Limite |
-|---|---|---|
-| Geometria da demo | Registro histórico de 04/12/2026, SolidWorks 2025 (33.1.2), Python 3.12 | Não é certificação para fabricação nem teste de outras versões |
-| Servidor externo | Revisão observada em 04/12/2026: `ee8f42a1a919af5e0fa8d1dcd24270c9983ce027`; licença MIT conferida no upstream | O registro histórico não preservou a revisão e todas as versões de dependências usadas no ensaio |
-| MCP Python | Série `mcp>=1,<2` usada nas instruções locais | Intervalo não é lockfile; não garante reprodução byte a byte |
-| Proteção de saída da demo | Pasta nova obrigatória, caminho absoluto; verificação isolada sem COM | Geometria não reexecutada após a mudança da proteção |
-
-O README upstream consultado lista 22 ferramentas, enquanto instalações locais podem expor outro catálogo. Confira as ferramentas realmente disponíveis; quantidade não demonstra compatibilidade. Registre revisão do servidor, `pip freeze`, versão do SolidWorks e resultados da demo em cada regressão.
+| Skill | Use quando |
+|---|---|
+| [digital-fabrication](skill/digital-fabrication/SKILL.md) | O pedido cruza programas (CAD → impressão, PCB → caixa → CAM). Ela escolhe a cadeia e chama as outras. |
+| [solidworks-agent](skill/solidworks-agent/SKILL.md) | Peças, montagens e desenhos no SolidWorks. |
+| [pcb-cam](skill/pcb-cam/SKILL.md) | Revisão KiCad, Gerber/Excellon, CAM no FlatCAM. |
+| [slicer-fabrication](skill/slicer-fabrication/SKILL.md) | Fatiamento no Orca ou no Bambu e comparação de perfis. |
+| [blender-fabrication](skill/blender-fabrication/SKILL.md) | Conferir malhas e renderizar vistas técnicas. |
 
 ## Instalação
 
-**Requisitos:**
-- Windows 10 ou 11;
-- SolidWorks instalado e licenciado (testado no 2025);
-- Python 3.12;
-- um agente com suporte a MCP (testado no Claude Code).
+**Requisitos:** Windows 10 ou 11, Python 3.12 e um agente com suporte a skills e MCP (testado no Claude Code; no Codex, registre o MCP em `~/.codex/config.toml`). O SolidWorks é comercial e precisa de licença; os demais programas são gratuitos. Instale só os programas das etapas que você vai usar.
 
-### 1. Servidor MCP
+### 1. Skills
+
+Copie as pastas de `skill/` para a pasta de skills do seu agente. No Claude Code: `%USERPROFILE%\.claude\skills\`.
+
+```powershell
+git clone https://github.com/JVSDutra/digital-fabrication-agent
+Copy-Item -Recurse .\digital-fabrication-agent\skill\* "$env:USERPROFILE\.claude\skills\"
+```
+
+### 2. SolidWorks (MCP)
+
+O servidor é o [alisamsam/solidworks-mcp](https://github.com/alisamsam/solidworks-mcp) (MIT). Leia o código antes de registrar.
 
 ```powershell
 git clone https://github.com/alisamsam/solidworks-mcp C:\mcps\solidworks-mcp
@@ -78,82 +73,201 @@ cd C:\mcps\solidworks-mcp
 git checkout ee8f42a1a919af5e0fa8d1dcd24270c9983ce027
 py -3.12 -m venv .venv
 .\.venv\Scripts\pip install "mcp>=1.0.0,<2" pywin32 python-dotenv
-```
-
-A revisão fixada é a observada na auditoria, não uma alegação de novo ensaio no SolidWorks. Leia o código antes de registrar o servidor. A série `mcp<2` é a referência histórica; a versão 2 do SDK não foi testada. Para reprodução, guarde também `git rev-parse HEAD` e `.\.venv\Scripts\pip freeze` junto ao relatório local da rodada.
-
-### 2. Registrar no agente
-
-**Claude Code:**
-```powershell
 claude mcp add solidworks --scope user -- C:\mcps\solidworks-mcp\.venv\Scripts\python.exe C:\mcps\solidworks-mcp\solidworks_mcp_server.py
 ```
 
-**Codex** (`~/.codex/config.toml`):
-```toml
-[mcp_servers.solidworks]
-command = 'C:\mcps\solidworks-mcp\.venv\Scripts\python.exe'
-args = ['C:\mcps\solidworks-mcp\solidworks_mcp_server.py']
+Os exemplos 2 e 3 também rodam como **script avulso** (`python script.py`), conectando ao SolidWorks aberto por `win32com`, sem passar pelo MCP. Para isso basta `pip install pywin32`.
+
+### 3. KiCad, FlatCAM e fatiadores
+
+| Programa | O que instalar | Conferir |
+|---|---|---|
+| KiCad 10 | instalador oficial | `kicad-cli version` |
+| FlatCAM 8.991 | instalador Windows | abre com `--headless=1 --shellfile=script.tcl` |
+| OrcaSlicer | estável para uso; **nightly** para o MCP e a aba Design | inicie com `--mcp-port 13629` em uma pasta de dados separada (`--datadir`) |
+| Bambu Studio | instalador oficial | `bambu-studio.exe --help` |
+
+O MCP do Orca grava um token em `<datadir>/mcp/server.json`. Não versione nem copie esse arquivo.
+
+### 4. Teste rápido
+
+Com o SolidWorks aberto, peça ao agente:
+
+> Use a skill solidworks-agent. Rode `examples/flange_demo.py` numa pasta nova, mostre as conferências e as imagens.
+
+A demo faz uma flange com furos, equações e material, um pino, a montagem com checagem de interferência, o desenho em PDF e os arquivos STL/STEP. A saída termina em `ok: tudo gerado em ...`. Se um `assert` falhar, a mensagem mostra o que mudou na sua instalação.
+
+## Tutorial: três exemplos
+
+Os três sobem de nível. Em todos: gerar em pasta nova → conferir → você aprova → só então fabricar.
+
+### Exemplo 1 (simples): cupom de encaixe, modelado e fatiado no Orca
+
+**Objetivo:** placa de 60 × 24 × 3 mm com três furos e três pinos de Ø 6, com folgas de 0,2, 0,4 e 0,6 mm, para descobrir qual encaixe a sua impressora entrega.
+
+1. Abrir o Orca nightly com MCP numa pasta de dados separada e criar o cupom na aba Design: `examples/orca_coupon.py --profile <datadir> --output <pasta-nova>`, depois `examples/orca_complete_coupon.py` com os mesmos argumentos.
+2. Conferir o volume da placa furada com a conta à mão: 4 030,28 mm³ (as folgas são diametrais: furos de Ø 6,2, 6,4 e 6,6). Mudar a espessura para 4 mm (5 373,71 mm³) e voltar, para provar que o modelo é paramétrico.
+3. Fatiar (A1, bico 0,4, PLA, camada 0,2 mm, peça com 8 mm de altura): 40 camadas, cerca de 4,1 g. Repetir no Bambu Studio a partir do 3MF do Orca.
+
+![Cupom fatiado no OrcaSlicer](docs/img/ex1-cupom-fatiado.png)
+
+*Figura 1. Cupom fatiado no OrcaSlicer: miniatura do cupom no canto, estimativa por tipo de linha e total (4,08 g, 17 min). A barra à direita mostra 40 camadas de 0,2 mm até 8 mm de altura.*
+
+**Depois de imprimir:** meça qual pino entra justo e anote a folga na seção "Adapte à sua oficina" da skill do SolidWorks.
+
+### Exemplo 2 (intermediário): suporte articulado paramétrico, com mates
+
+**Objetivo:** base, braço e pino que giram e se desmontam como na peça real, com as medidas principais num único arquivo de parâmetros.
+
+**Onde mudar os valores:** `parametros-compartilhados.txt`, ligado às equações das três peças:
+
+```
+"Diametro_Pino" = 6
+"Folga_Diametral" = 0.4
+"Comprimento_Braco" = 43
+"Recuo_Furos_Sensor" = 13
+"Diametro_Furo" = "Diametro_Pino" + "Folga_Diametral"
+"Posicao_Furos_Sensor" = "Comprimento_Braco" - "Recuo_Furos_Sensor"
 ```
 
-### 3. Instalar a skill
+No SolidWorks: *Ferramentas › Equações* mostra as variáveis vindas do arquivo (ícone de link). O link guarda o caminho absoluto do arquivo: se mover a pasta, refaça o link. A atualização foi testada pelo comando de reler o arquivo externo, não fechando e reabrindo o SolidWorks.
 
-Copie `skill/solidworks-agent/` para a pasta de skills do seu agente. No Claude Code, a pasta é `%USERPROFILE%\.claude\skills\solidworks-agent\`.
+![Janela de equações do braço no SolidWorks](docs/img/ex2-equacoes.png)
 
-### 4. Testar
+*Figura 2. Janela Equações do braço. As variáveis globais (cinza, com a caixa de link marcada) vêm do arquivo de parâmetros; as equações de baixo ligam cada cota do esboço a uma variável: `D1@Sketch1` é o comprimento do braço, `D1@Sketch2` o furo do pivô, `D1/D3@Sketch3` a posição dos furos do sensor.*
 
-1. Abra o SolidWorks.
-2. Resolva com o operador qualquer conflito de documentos já abertos com nomes da demo. O script não fecha seus documentos.
-3. Revise e aprove o código exato. Por padrão ele cria uma pasta única na área temporária; opcionalmente defina `SOLIDWORKS_DEMO_OUT` no contexto Python do servidor para um caminho absoluto **que ainda não exista**. Uma variável definida só no terminal não altera o ambiente de um servidor que já está rodando.
-4. Peça ao agente:
+**Mates:** o braço é concêntrico ao pino e fica livre para girar; há uma distância de 1 mm entre braço e orelha; o pino desliza no eixo. Assim dá para girar o braço e retirar o pino arrastando com o mouse.
 
-> Conecte no SolidWorks, apresente o conteúdo de `examples/flange_demo.py` para aprovação e, depois do OK, execute-o com `exec(open(r"<caminho>\flange_demo.py", encoding="utf-8").read(), globals())`. Informe a pasta da nova rodada.
+| Braço girado 45° | Pino retirado |
+|---|---|
+| ![Braço girado 45 graus](docs/img/ex2-braco-45.png) | ![Pino retirado do conjunto](docs/img/ex2-pino-retirado.png) |
+| *Figura 3. Braço girado 45° em torno do pino; interferência 0. A vista isométrica do SolidWorks deixa a placa da base em pé.* | *Figura 4. Pino deslizado para fora pelo mate concêntrico; o braço continua alinhado ao furo.* |
 
-Se tudo estiver certo, a saída termina em `ok: tudo gerado em ...`. Os arquivos gerados são:
-- a peça, o pino, a montagem e o desenho;
-- `saidas/`: STL, STEP e PDF;
-- `prints/`: PNG.
+**Duas mudanças, um valor cada:**
 
-Reutilizar uma pasta existente causa `FileExistsError` antes das operações COM, inclusive se a rodada anterior falhou. Escolha outra pasta; não apague resultados para contornar a proteção. Execute sem otimização Python (`-O`), pois as conferências geométricas usam `assert`.
+| Mudança no arquivo | O que acompanha sozinho | Conferência |
+|---|---|---|
+| `Diametro_Pino` 6 → 8 | furos do pivô Ø 6,4 → Ø 8,4 na base e no braço | volumes recalculados; interferência 0 |
+| `Comprimento_Braco` 43 → 58 | furos do sensor andam para a ponta (y 30 → 45) | volume do braço 6 483,48 mm³ |
 
-Para refazer o PDF de habilidades com as suas saídas, rode `python docs/montar_pdf.py <OUT>`. Ele usa o Edge para imprimir e precisa de `pymupdf` e `pillow`.
+| Pino Ø 8 | Braço 58 mm |
+|---|---|
+| ![Variação com pino de 8 mm](docs/img/ex2-pino-8.png) | ![Variação com braço de 58 mm](docs/img/ex2-braco-58.png) |
+| *Figura 5. `Diametro_Pino` = 8: o pino engrossa e os furos da base e do braço passam a Ø 8,4 sozinhos.* | *Figura 6. `Comprimento_Braco` = 58: o braço cresce 15 mm e os furos do sensor acompanham a ponta.* |
 
-## Como adaptar às suas necessidades
+Para rodar, com o SolidWorks aberto: `python examples/solidworks_suporte_parametrico.py C:\caminho\pasta-nova`. A pasta não pode existir (o script recusa sobrescrever). O script confere volumes, mates e interferência e exporta STL/STEP.
 
-- **Oficina:** edite a seção "Adapte à sua oficina" da skill: tolerâncias da sua impressora ou CNC, pastas, versão e o que nunca vai para o Git.
-- **Templates e idioma:** o agente usa os templates padrão do seu SolidWorks (*Opções > Locais de arquivos*), em qualquer idioma.
-- **Lições novas:** quando o agente achar um contorno, peça para ele acrescentar à seção "Lições" com o motivo. É isso que faz o próximo uso sair certo de primeira.
-- **Seus próprios modelos:** copie `flange_demo.py` como ponto de partida. Os helpers de sketch na face, corte, transformação e interferência já estão lá.
-- **Regressão:** depois de atualizar o SolidWorks ou o servidor MCP, rode a demo. Um `assert` que falha mostra o que mudou.
+**Limite:** não há batente no giro. Para baixo, com a base apoiada numa mesa, a ponta do braço toca a mesa por volta de 20°, e a face de baixo encosta na borda da base por volta de 23° (contas pela geometria; a interferência foi conferida só a 0° e 45°). Os mates não impedem. O pino não tem trava e cai se a peça virar; o furo horizontal das orelhas sai ovalado em FDM (use furo em gota ou alargue depois). Com pino Ø 8, sobra só 0,8 mm de parede em volta do furo do braço: para pinos maiores, aumente também a cabeça do braço.
+
+### Exemplo 3 (avançado): placa no KiCad, caixa no SolidWorks, impressão e CAM
+
+**Objetivo:** um módulo indicador (entrada de 5 V, resistor de 1 kΩ, LED) com caixa impressa e placa fresada na CNC.
+
+**3.1 KiCad.** Esquemático, PCB, ERC e DRC sem violações, e o modelo 3D da placa.
+
+| Esquemático | PCB | 3D |
+|---|---|---|
+| ![Esquemático no KiCad](docs/img/ex3-kicad-esquematico.png) | ![PCB no KiCad](docs/img/ex3-kicad-pcb.jpg) | ![PCB em 3D no KiCad](docs/img/ex3-kicad-3d.png) |
+| *Figura 7. Esquemático: J1 (entrada 5 V), R1 (1 kΩ), D1 (LED) e quatro furos M2. As ligações são por rótulos de rede, sem fios; passa no ERC, mas fica pouco legível.* | *Figura 8. PCB de 30 × 24 mm, trilhas só na face de cima (F.Cu) e furos M2 nos cantos.* | *Figura 9. Visualizador 3D do KiCad; este modelo, exportado em STEP, entra na caixa do SolidWorks.* |
+
+Exportar tudo pela CLI:
+
+```powershell
+kicad-cli pcb export gerbers --output gerber/ indicador.kicad_pcb
+kicad-cli pcb export drill --excellon-separate-th --output gerber/ indicador.kicad_pcb
+kicad-cli pcb export step --output indicador.step indicador.kicad_pcb
+```
+
+**3.2 Caixa no SolidWorks.** `python examples/solidworks_caixa_pcb.py C:\caminho\pasta-nova indicador.step` desenha a caixa com as posições tiradas do layout do KiCad (apoios nos quatro furos M2, janela para o LED, abertura para os pinos do conector, tampa com torres que guiam os parafusos), importa o STEP da placa e confere a montagem. As posições estão escritas no script; se o layout mudar, atualize-as.
+
+- Estimado para placa de **2 mm**: 3,8 mm entre o componente mais alto e a tampa. O STEP medido tem placa de 1,51 mm; o script soma a diferença.
+- Interferência 0; a contraprova com a placa deslocada acusa 36,24 mm³.
+- As torres da tampa param 0,8 mm acima da placa de 2 mm: o parafuso aperta a tampa contra a caixa, e a placa fica com essa folga. Antes de imprimir, alongue as torres até ~0,2 mm da placa medida ou prenda a placa com parafusos próprios.
+- Peças de compra: 4 parafusos M2 de ~24 mm. A abertura de 4 × 6 mm passa os pinos do conector, não um conector fêmea com corpo.
+
+| ![Caixa com a tampa afastada](docs/img/ex3-caixa-aberta.png) | ![Caixa fechada](docs/img/ex3-caixa-fechada.png) |
+|---|---|
+| *Figura 10. Tampa afastada: torres dos parafusos, janela do LED e abertura do conector; dentro, a placa sobre os apoios.* | *Figura 11. Caixa fechada com a placa dentro; interferência 0.* |
+
+**3.3 Impressão (fatiamento).** Caixa e tampa (virada, torres para cima) no Orca, mesmo perfil do exemplo 1: 120 camadas, 12,08 g, 36 min 31 s. Bambu Studio: 12,11 g.
+
+![Caixa e tampa fatiadas no OrcaSlicer](docs/img/ex3-caixa-fatiada.png)
+
+*Figura 12. Caixa e tampa no OrcaSlicer: a miniatura mostra a tampa virada, com as torres para cima; total de 12,08 g e 36 min 31 s em 120 camadas.*
+
+**3.4 CAM no FlatCAM.** Importar Gerbers e Excellon com nomes claros, gerar isolação, furação e recorte com a sua biblioteca de ferramentas, e exportar um G-code por ferramenta.
+
+![Projeto no FlatCAM](docs/img/ex3-flatcam.png)
+
+*Figura 13. FlatCAM com o projeto do exemplo. À esquerda, os objetos com nomes claros: Gerbers (cobre, contorno, máscaras, serigrafia), Excellon (furos PTH e NPTH), geometrias e os 8 CNC Jobs. Na placa: recorte com quatro pontes (azul largo), isolação das trilhas (contornos azuis) e a ordem dos furos (amarelo, numerados).*
+
+A biblioteca de ferramentas fica num JSON (`config/ttc450-ferramentas.json`): rotação, avanços, profundidades, Z de deslocamento e Z final de cada fresa. O exemplo usa uma ponta V de 30° a −0,2 mm (largura de corte 0,207 mm), brocas de 0,8 a 1,0 mm e fresa de topo de 2 mm para o recorte com quatro pontes. **Os valores são de uma máquina específica; meça os da sua.**
+
+Ordem dos scripts em `examples/cam/`: `gerar_cam_ttc450.py` escreve o Tcl do FlatCAM a partir da biblioteca e do projeto com os Gerbers importados; depois do FlatCAM, `exportar_cam_verificado.py` exporta os programas e registra cada ajuste com hash; `validar_cam_ttc450.py` confere os G-codes; `sincronizar_parametros_cam.py` grava no projeto do FlatCAM os mesmos parâmetros dos G-codes, para a interface mostrar o que foi usado.
+
+O validador (`--self-test` roda as fixtures) confere cada G-code antes de ir para o operador: unidade em mm, coordenadas absolutas, rotação e avanço presentes, Z seguro antes do primeiro deslocamento, sem arcos inesperados. Ele **não** simula colisão nem limites da máquina.
+
+**Cuidados deste exemplo:**
+- a CNC não metaliza furos: com componentes PTH e trilhas só em cima, solde pelo lado do cobre ou faça uma variante com trilhas embaixo;
+- algumas funções do FlatCAM 8.991 não rodam por script (a furação é assíncrona); o exemplo documenta o contorno;
+- envio ao Candle, zeramento e fresagem são do operador.
+
+## Como pedir ao agente
+
+Seja específico em medida, material, máquina e o que conferir. Exemplos:
+
+> Modele no SolidWorks um suporte para um sensor de 20 × 12 mm, com pivô de pino Ø 6 e folga de 0,4. Deixe as medidas em variáveis globais, monte com mates que deixem o braço girar e confira interferência a 0° e 45°. Exporte STL numa pasta nova.
+
+> Pegue o STEP desta placa do KiCad e faça uma caixa com tampa, parede de 2 mm, janela para o LED e acesso ao conector. Confira a folga para placa de 2 mm e me mostre as imagens.
+
+> Exporte os Gerbers desta PCB pelo kicad-cli, importe no FlatCAM e gere isolação com a ponta V30 da biblioteca. Não envie nada para a máquina; me mostre a trajetória e o relatório do validador.
+
+A skill instrui o agente a mostrar o código antes de rodar algo arbitrário no SolidWorks e a parar se faltar informação (máquina, material, espessura da placa). Configure as permissões do seu agente para exigir aprovação; a skill sozinha não bloqueia nada.
+
+## Como adaptar
+
+- **Sua oficina:** edite a seção "Adapte à sua oficina" de cada skill: folgas medidas no cupom, perfis calibrados, pastas e o que nunca vai para o Git.
+- **Sua biblioteca de ferramentas CNC:** copie o JSON do exemplo e troque pelos valores das suas fresas.
+- **Lições:** quando o agente achar um contorno novo, peça para ele registrar na seção "Lições" da skill, com o motivo.
+- **Regressão:** depois de atualizar SolidWorks, KiCad ou FlatCAM, rode os exemplos de novo; um `assert` que falha mostra o que mudou.
 
 ## Limites e segurança
 
-- `execute_python` roda **qualquer código** com as suas permissões. Revise e aprove o trecho exato antes de executá-lo. Um servidor MCP local não é isolado pelo protocolo; a proteção da demo cobre sua pasta de saída, não outras ferramentas do servidor.
-- A API COM atende um pedido por vez. Use **um agente por vez** no SolidWorks.
-- Diálogos modais (Equations, avisos) travam a API. Feche-os antes.
-- As ferramentas `draw_*` criam geometria **sem cota**. Quem precisa de cota no desenho deve cotar o sketch pela API ou usar equações.
-- **Nada vai para fabricação** sem conferência dimensional e aprovação de uma pessoa.
+- **Nada vai para a máquina pelo agente.** Imprimir, fresar, zerar ou mover eixos exige operador e autorização específica.
+- "Testado" quer dizer conferido no computador: geometria, interferência, trajetória. Não substitui imprimir, medir e testar.
+- `execute_python` do MCP do SolidWorks roda qualquer código com as suas permissões: revise o trecho antes de aprovar.
+- **Um agente por vez** em cada programa: a API do SolidWorks atende uma chamada por vez, e a porta serial da CNC tem um único dono.
+- Janelas modais (Equações, avisos) travam a API do SolidWorks: feche antes de continuar.
+- Tokens (como o do MCP do Orca) e credenciais de impressora ficam fora do repositório.
+- Modelos nativos, STL, STEP e G-code gerados ficam fora do Git; o repositório guarda scripts, skills e documentação.
 
-Confira requisitos, unidades (a API usa metros internamente; a demo converte milímetros), volume, altura, material e interferência. A demo inclui uma contraprova com interferência proposital. Uma captura de tela complementa essas medidas; não substitui testes nem avaliação física do material.
+## Problemas conhecidos
 
-Os modelos nativos e arquivos de fabricação gerados ficam fora do Git. As imagens e o PDF pequenos já presentes em `docs/` são material demonstrativo público; dados de clientes e projetos privados não devem ser usados para regenerá-los.
-
-## Problemas conhecidos nas ferramentas prontas do servidor MCP
-
-| Ferramenta | Sintoma | Contorno (na skill) |
+| Onde | Sintoma | Contorno |
 |---|---|---|
-| `create_new_part` | `swFileLoadError` | `NewDocument` com o template padrão do usuário |
-| `create_sketch` | "Could not select Top Plane" com template em português | Selecionar o 1º `RefPlane` da árvore |
-| `draw_line` + `draw_arc` | Pontas não fundidas, perfil aberto, o corte falha | `CreateSketchSlot` e conferência de `IsClosed` |
-| `fillet_edges` | A seleção feita antes, em outra chamada, se perde | Selecionar e criar a feature na mesma `execute_python` |
-| `list_features` | Lista só o 1º item | Percorrer `FirstFeature` / `GetNextFeature` |
+| SolidWorks, equações | variável global com "mm" no valor é recusada | escrever só o número |
+| SolidWorks, `AddMate5` | código de erro 1 parece falha | 1 é sucesso (`swAddMateError_NoError`) |
+| SolidWorks, seleção por ponto | pega a face errada | pôr a vista frontal antes de selecionar |
+| SolidWorks, STEP do KiCad | entra como montagem, não como peça | tratar como submontagem |
+| Bambu Studio CLI | fecha com STL solta | fatiar um 3MF com impressora e perfil, gerado no Orca |
+| FlatCAM 8.991 headless | `isolate` falha sem mensagem | começar o script com `new` |
+| FlatCAM 8.991 headless | `quit_flatcam` não encerra | encerrar o processo pelo PID |
+| Conector MCP do KiCad | cai ao iniciar (não acha `pcbnew`) | usar `kicad-cli` |
+| MCP do SolidWorks, `create_new_part` | `swFileLoadError` | `NewDocument` com o template padrão do usuário |
+| MCP do SolidWorks, `create_sketch` | "Could not select Top Plane" com template em português | selecionar o 1º `RefPlane` da árvore |
+| MCP do SolidWorks, `draw_line` + `draw_arc` | pontas não fundidas, perfil aberto | `CreateSketchSlot` e conferir `IsClosed` |
+| MCP do SolidWorks, `fillet_edges` | a seleção feita em outra chamada se perde | selecionar e criar a feature na mesma `execute_python` |
+| MCP do SolidWorks, `list_features` | lista só o 1º item | percorrer `FirstFeature` / `GetNextFeature` |
 
-Se você corrigir algum desses no servidor, mande para o [projeto original](https://github.com/alisamsam/solidworks-mcp).
+Os contornos estão na seção "Lições" de cada skill. Se corrigir algum no servidor, mande para o [projeto original](https://github.com/alisamsam/solidworks-mcp).
+
+Mais material: [habilidades testadas do SolidWorks (PDF)](docs/habilidades-solidworks.pdf), [arquitetura e consumo por outros repositórios](docs/fabricacao-digital.md), [CAD e MCP nativos do Orca](docs/orca-cad-mcp.md).
 
 ## Licença
 
-MIT (veja `LICENSE`). SolidWorks é marca registrada da Dassault Systèmes; este projeto não tem relação com a empresa.
+MIT (veja `LICENSE`). SolidWorks é marca da Dassault Systèmes; KiCad, FlatCAM, OrcaSlicer, Bambu Studio e Blender pertencem a seus projetos. Este repositório não tem relação com eles.
 
 ## Histórico
 
-- **04/12/2026:** publicação inicial SolidWorks, proteção de saída e ampliação local para Digital Fabrication Agent. Quatro skills genéricas e três exemplos planejados adicionados; nenhum novo exemplo foi apresentado como executado.
+- **04/12/2026:** publicação inicial (skill do SolidWorks e demo da flange).
+- **04/12/2026:** ampliação para fabricação digital: três exemplos executados no computador (Orca, SolidWorks, KiCad, FlatCAM), revisados por três agentes revisores e pelo autor. Os scripts dos exemplos 2 e 3 foram rodados no SolidWorks 2025 antes da publicação; nesta cópia pública, só a forma de passar a pasta de saída e o STEP mudou (argumentos em vez de caminhos fixos), e essa mudança foi conferida sem o SolidWorks. Nada foi impresso nem fresado.

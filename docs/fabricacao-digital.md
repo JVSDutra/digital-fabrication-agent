@@ -1,6 +1,6 @@
 # Arquitetura pública e evolução
 
-O produto passa a ser **Digital Fabrication Agent**, com base genérica em `skill/` e demonstrações por nível em `examples/`. A skill SolidWorks existente continua no mesmo caminho para preservar consumidores. O clone e o URL ainda têm o nome histórico; o nome sugerido para uma futura renomeação remota é `digital-fabrication-agent`.
+O produto passa a ser **Digital Fabrication Agent**, com base genérica em `skill/` e demonstrações por nível em `examples/`. A skill SolidWorks existente continua no mesmo caminho para preservar consumidores. O remoto é `JVSDutra/digital-fabrication-agent`; um clone local pode conservar seu nome histórico.
 
 ## Consumo por uma oficina
 

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "fonte": "Biblioteca de exemplo informada pelo operador da maquina em 04/12/2026; meça e substitua pelos valores da sua",
+  "maquina": "TwoTrees TTC450",
+  "unidades": {"distancia": "mm", "avanco": "mm/min", "rotacao": "rpm"},
+  "comum": {"spindle": 12000, "postprocessor": "grbl_11", "end_z": 15, "travel_z": 2, "espessura_placa": 2},
+  "isolamento": {"cut_z": -0.2, "profundidade_minima": 0.2, "passes": 1, "ponta_vbit": 0.1, "angulo_informado_como_total": true, "preferencia_espaco_entre_pads": 0.5, "vias_podem_ser_mais_proximas": true},
+  "ferramentas": [
+    {"id": "v30_1f", "tipo": "V", "flautas": 1, "angulo": 30, "quantidade_informada": 3, "feed_xy": 90, "feed_z": 50},
+    {"id": "v30_3f", "tipo": "V", "flautas": 3, "angulo": 30, "quantidade_informada": 1, "feed_xy": 250, "feed_z": 80},
+    {"id": "v15_3f", "tipo": "V", "flautas": 3, "angulo": 15, "quantidade_informada": 1, "feed_xy": 250, "feed_z": 80},
+    {"id": "brocas", "tipo": "broca", "diametro_min": 0.3, "diametro_max": 1.2, "anotacao_quantidade": "x3, conforme informado; nao e cadastro de estoque", "uso": "somente furacao", "feed_z": 60},
+    {"id": "endmill_16", "tipo": "endmill", "diametro": 1.6, "feed_xy": 150, "feed_z": 90},
+    {"id": "endmill_20", "tipo": "endmill", "diametro": 2.0, "feed_xy": 150, "feed_z": 90},
+    {"id": "endmill_24", "tipo": "endmill", "diametro": 2.4, "feed_xy": 150, "feed_z": 90}
+  ],
+  "face": "simples ou dupla conforme o projeto; este exemplo possui trilhas somente em F.Cu",
+  "aprovacao": "Parametros da oficina registrados; trajetorias e fixacao ainda dependem da avaliacao do operador. Nao autoriza executar maquina."
+}
