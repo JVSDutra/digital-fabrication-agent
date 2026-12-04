@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Agente de automação do SolidWorks: habilidades</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; color: #1d2733; line-height: 1.42; }
+  h1 { font-size: 21pt; margin: 0 0 2mm; color: #12355b; }
+  h2 { font-size: 13.5pt; color: #12355b; border-bottom: 2px solid #2b72bf; padding-bottom: 1mm; margin: 6mm 0 3mm; }
+  .sub { color: #56657a; margin-bottom: 5mm; }
+  .fluxo { display: flex; gap: 2mm; align-items: center; margin: 3mm 0 2mm; font-size: 9.5pt; }
+  .fluxo div { background: #eaf2fb; border: 1px solid #b7d0ec; border-radius: 2mm; padding: 2mm 3mm; text-align: center; flex: 1; }
+  .fluxo span { color: #2b72bf; font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.9pt; line-height: 1.32; }
+  th { background: #12355b; color: #fff; text-align: left; padding: 1.5mm 2mm; }
+  td { border-bottom: 1px solid #dde4ec; padding: 1mm 2mm; vertical-align: top; }
+  tr { page-break-inside: avoid; }
+  .ok { color: #1a7f37; font-weight: bold; white-space: nowrap; }
+  .ctn { color: #9a6700; font-weight: bold; white-space: nowrap; }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f4f8; padding: 0 1mm; border-radius: 1mm; }
+  .figs { display: flex; gap: 4mm; margin: 2mm 0; }
+  .figs figure { flex: 1; margin: 0; text-align: center; }
+  figure img { width: 100%; max-height: 62mm; object-fit: contain; background: #fff; border: 1px solid #dde4ec; border-radius: 1.5mm; }
+  figcaption { font-size: 8.8pt; color: #56657a; margin-top: 1mm; }
+  .num { display: flex; gap: 3mm; margin: 3mm 0; }
+  .num div { flex: 1; background: #f5f8fb; border-left: 3px solid #2b72bf; padding: 2mm 3mm; font-size: 9pt; }
+  .num b { display: block; font-size: 14pt; color: #12355b; }
+  .pb { page-break-before: always; }
+  ul { margin: 1mm 0 2mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  .nota { font-size: 8.8pt; color: #56657a; }
+</style>
+</head>
+<body>
+
+<h1>Agente de automação do SolidWorks</h1>
+<div class="sub">O que ele faz, como foi testado e onde precisa de ajuda. Teste completo em 04/12/2026, SOLIDWORKS 2025 (33.1.2), Windows 11, templates em português.</div>
+
+<h2>Como funciona</h2>
+<div class="fluxo">
+  <div><b>Agente de IA</b><br>Claude Code, Codex ou Gemini</div><span>→</span>
+  <div><b>Skill</b><br>regras, passo a passo e lições</div><span>→</span>
+  <div><b>Servidor MCP local</b><br><code>solidworks-mcp</code> (MIT)</div><span>→</span>
+  <div><b>API COM</b><br>pywin32</div><span>→</span>
+  <div><b>SolidWorks aberto</b><br>na sua máquina</div>
+</div>
+<p>O agente opera o SolidWorks que já está aberto e licenciado no seu computador. As ferramentas prontas do MCP cobrem o básico: sketch, extrusão, corte, salvar. Para o resto, o agente escreve Python que roda dentro do servidor, na ferramenta <code>execute_python</code>, com acesso à API completa do SolidWorks. A skill guarda o que já deu certo e o que já deu errado, para o próximo uso não repetir o erro.</p>
+
+<h2>A peça de teste</h2>
+<div class="figs">
+  <figure><img src="img/flange.png"><figcaption>Flange paramétrica (6061, azul)</figcaption></figure>
+  <figure><img src="img/conjunto.png"><figcaption>Montagem com o pino (AISI 304, laranja)</figcaption></figure>
+</div>
+<div class="num">
+  <div><b>116.754 mm³</b>volume medido pela API; a conta à mão dá 116.755</div>
+  <div><b>315,2 g</b>massa com o material 6061 (2.700 kg/m³)</div>
+  <div><b>0 / 1</b>interferências na posição certa / na contraprova (502,7 mm³)</div>
+  <div><b>25 → 40 → 25</b>variável Altura_Cubo mudada; a peça acompanhou (35 → 50 → 35 mm)</div>
+</div>
+<p>Placa de 120×80×10 mm com cubo Ø40, furo passante Ø16, quatro furos Ø6 em padrão 2×2, bolsão hexagonal, rasgo oblongo, filetes R8 e chanfro de 1 mm. O pino é uma revolução com haste Ø15,8 e cabeça Ø24. O script <code>examples/flange_demo.py</code> refaz tudo do zero e confere cada resultado com <code>assert</code>.</p>
+
+<h2 class="pb">Habilidades testadas</h2>
+<p class="nota"><span class="ok">OK</span> funcionou direto. <span class="ctn">Contorno</span> a ferramenta pronta do MCP falhou; o agente achou o motivo e resolveu pela API. O contorno está no script e na skill.</p>
+<table>
+<tr><th style="width:24%">Habilidade</th><th style="width:11%">Resultado</th><th>Como, no teste</th></tr>
+<tr><td>Conectar e ler a versão</td><td class="ok">OK</td><td><code>connect_solidworks</code>, <code>get_solidworks_info</code></td></tr>
+<tr><td>Peça, montagem e desenho novos</td><td class="ctn">Contorno</td><td><code>create_new_part</code> falhou por causa do template. O agente usa o template padrão do usuário, <code>NewDocument(GetUserPreferenceStringValue(8/9/10))</code>, que funciona em qualquer idioma.</td></tr>
+<tr><td>Sketch em plano</td><td class="ctn">Contorno</td><td><code>create_sketch</code> procura "Top Plane" e falha com o template em português. O agente seleciona o 1º plano da árvore pelo tipo, <code>RefPlane</code>.</td></tr>
+<tr><td>Sketch em face</td><td class="ok">OK</td><td><code>create_sketch_on_face</code> recebe um ponto 3D na face.</td></tr>
+<tr><td>Retângulo, círculo, polígono</td><td class="ok">OK</td><td><code>draw_rectangle</code>, <code>draw_circle</code>, <code>draw_polygon</code></td></tr>
+<tr><td>Linhas e arcos (rasgo)</td><td class="ctn">Contorno</td><td><code>draw_line</code> e <code>draw_arc</code> não fundem as pontas, e o perfil fica aberto. O agente usa <code>CreateSketchSlot</code> e confere <code>IsClosed</code> antes de cortar.</td></tr>
+<tr><td>Extrusão</td><td class="ok">OK</td><td><code>extrude_sketch</code> e <code>FeatureExtrusion2</code></td></tr>
+<tr><td>Corte passante e corte cego</td><td class="ok">OK</td><td><code>cut_extrude</code> (passante) e <code>FeatureCut3</code> (cego, 5 mm)</td></tr>
+<tr><td>Revolução</td><td class="ok">OK</td><td><code>FeatureRevolve2</code> com linha de centro no sketch</td></tr>
+<tr><td>Padrão linear 2×2</td><td class="ctn">Contorno</td><td><code>FeatureLinearPattern4</code> pede 20 parâmetros. No 1º teste a 2ª direção saiu para fora da peça, então o agente conta os furos e inverte o sentido se precisar.</td></tr>
+<tr><td>Filete</td><td class="ctn">Contorno</td><td><code>fillet_edges</code> perde a seleção entre chamadas. O agente acha as 4 arestas pela geometria (vértices) e usa <code>FeatureFillet3</code>.</td></tr>
+<tr><td>Chanfro</td><td class="ok">OK</td><td><code>InsertFeatureChamfer</code> na aresta de cima do cubo</td></tr>
+<tr><td>Variáveis globais e equações</td><td class="ok">OK</td><td><code>EquationMgr</code>: 3 variáveis dirigindo 3 cotas, com o teste de mudar o valor e reconstruir. O índice de cada equação é buscado a cada escrita, porque a ordem muda depois de editar.</td></tr>
+<tr><td>Nomes legíveis na árvore</td><td class="ok">OK</td><td><code>Placa_Base</code>, <code>Cubo</code>, <code>Padrao_Furos</code>…</td></tr>
+<tr><td>Listar features</td><td class="ctn">Contorno</td><td><code>list_features</code> devolveu só 1 item. O agente percorre a árvore com <code>FirstFeature</code> e <code>GetNextFeature</code>.</td></tr>
+<tr><td>Material, cor e propriedades</td><td class="ok">OK</td><td>6061 e AISI 304, cor por corpo e propriedades personalizadas (Descrição, Versão). Numa peça recém-criada, o material às vezes precisa de uma 2ª aplicação; o script confere a densidade.</td></tr>
+<tr><td>Massa, volume e centro de massa</td><td class="ok">OK</td><td><code>CreateMassProperty</code>, conferido com a conta à mão</td></tr>
+<tr><td>Montagem sem mates</td><td class="ok">OK</td><td><code>AddComponent5</code> mais uma transformação (rotação Y→Z), componentes fixados</td></tr>
+<tr><td>Checagem de interferência</td><td class="ok">OK</td><td><code>InterferenceDetectionManager</code>: 0 na posição certa e 1 (502,7 mm³) com o pino 2 mm para dentro</td></tr>
+<tr><td>Folha de desenho em PDF</td><td class="ok">OK</td><td>3 vistas, isométrica na mesma escala, cotas do modelo e nota de título</td></tr>
+<tr><td>Exportar e salvar</td><td class="ok">OK</td><td>SLDPRT, SLDASM, SLDDRW, STL, STEP, PDF e PNG</td></tr>
+</table>
+
+<h2 class="pb">Folha de desenho gerada pelo agente</h2>
+<figure><img src="img/desenho.png" style="width:68%; max-height:none"><figcaption>A4 paisagem, exportada em PDF pelo próprio SolidWorks. As cotas vêm das features (espessura, altura, padrão, raio, chanfro). Os furos não têm cota porque as ferramentas <code>draw_*</code> criam geometria sem cota; ver "Limites".</figcaption></figure>
+
+<h2>Uso em projeto real</h2>
+<p>O mesmo agente fez um <b>suporte paramétrico de lentes com 3 modos</b>, escolhidos por uma variável:</p>
+<ul>
+  <li>equações com <code>IIF</code> suprimem as features de cada modo;</li>
+  <li>um berço em degraus é feito com 4 cortes por revolução;</li>
+  <li>sai um STL por variante;</li>
+  <li>conjuntos com a fonte de luz no mesmo eixo, sem interferência;</li>
+  <li>um guia ilustrado em PDF tem cada parâmetro numerado sobre os prints.</li>
+</ul>
+<p>As lições desse projeto estão na skill.</p>
+
+<h2>Limites (leia antes de usar)</h2>
+<ul>
+  <li>Precisa de <b>Windows</b> e do <b>SolidWorks aberto e licenciado</b>. A API COM atende um pedido por vez: um agente por vez no SolidWorks.</li>
+  <li><b>Diálogos modais</b> (Equations, avisos de reconstrução) travam a API e não aparecem em print. Feche-os antes de pedir algo ao agente.</li>
+  <li>O agente só <b>vê</b> o modelo pelos números (caixa, volume, contagem de faces) e pelos PNG que ele exporta e lê. Peça sempre uma conferência numérica.</li>
+  <li>As ferramentas <code>draw_*</code> do MCP fazem geometria <b>sem cota</b>. Para cotar no desenho, cote o sketch pela API (<code>AddDimension2</code>) ou use variáveis e equações.</li>
+  <li>Medidas estimadas de foto continuam estimadas. <b>Nada vai para fabricação</b> sem conferência dimensional e aprovação de uma pessoa.</li>
+</ul>
+
+<div style="page-break-inside:avoid">
+<h2>Como adaptar à sua oficina</h2>
+<ul>
+  <li><b>Skill</b> (<code>skill/solidworks-agent/SKILL.md</code>): troque as tolerâncias de impressão, as regras de pasta e de versão, e as proibições.</li>
+  <li><b>Templates</b>: o agente usa os templates padrão configurados no seu SolidWorks; para outro idioma ou norma, troque lá.</li>
+  <li><b>Lições</b>: cada contorno novo que o agente descobrir entra na seção "Lições" da skill, com o motivo.</li>
+  <li><b>Demo</b>: rode <code>examples/flange_demo.py</code> depois de cada atualização do SolidWorks ou do servidor MCP. Se algum <code>assert</code> falhar, algo mudou.</li>
+</ul>
+</div>
+
+</body>
+</html>
