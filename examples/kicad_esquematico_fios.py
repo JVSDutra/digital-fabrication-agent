@@ -156,7 +156,7 @@ def main(src, out):
            + ' '.join(dump(s) for s in defs.values()) + ') ' + ' '.join(items + wires) +
            f' (sheet_instances (path "/" (page "1"))))')
     (out / f'{NAME}.kicad_sch').write_text(sch, encoding='utf-8')
-    for f in (f'{NAME}.kicad_pro', 'indicator.step'):
+    for f in (f'{NAME}.kicad_pro', 'indicator.step', 'design.json'):
         if (src / f).exists():
             shutil.copyfile(src / f, out / f)
     pcb = (src / f'{NAME}.kicad_pcb').read_text(encoding='utf-8')

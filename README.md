@@ -168,7 +168,7 @@ Para rodar, com o SolidWorks aberto: `python examples/solidworks_suporte_paramet
 | Esquemático | PCB | 3D |
 |---|---|---|
 | ![Esquemático no KiCad](docs/img/ex3-kicad-esquematico.png) | ![PCB no KiCad](docs/img/ex3-kicad-pcb.png) | ![PCB em 3D no KiCad](docs/img/ex3-kicad-3d.png) |
-| *Figura 7. Esquemático com fios: J1 (entrada 5 V), R1 (1 kΩ), D1 (LED), símbolos de +5V e GND e quatro furos M2.* | *Figura 8. PCB de 30 × 24 mm, trilhas só na face de cima (F.Cu), furos M2 nos cantos e a polaridade da entrada (+ e −) na serigrafia, ao lado do J1.* | *Figura 9. Visualizador 3D do KiCad; este modelo, exportado em STEP, entra na caixa do SolidWorks.* |
+| *Figura 7. Esquemático com fios: J1 (entrada 5 V), R1 (1 kΩ), D1 (LED), símbolos de +5V e GND e quatro furos M2.* | *Figura 8. PCB de 26 × 18 mm, trilhas só na face de cima (F.Cu), retas ou a 45° (sem cantos de 90°), furos M2 nos cantos e a polaridade da entrada (+ e −) na serigrafia, ao lado do J1.* | *Figura 9. Render 3D do KiCad (`kicad-cli pcb render`); este modelo, exportado em STEP, entra na caixa do SolidWorks.* |
 
 Gerar, conferir e exportar:
 
@@ -181,12 +181,13 @@ kicad-cli pcb drc --schematic-parity --severity-all indicator-demo.kicad_pcb
 kicad-cli pcb export gerbers --output gerber/ indicator-demo.kicad_pcb
 kicad-cli pcb export drill --excellon-separate-th --output gerber/ indicator-demo.kicad_pcb
 kicad-cli pcb export step --output indicator.step indicator-demo.kicad_pcb
+kicad-cli pcb render --side top --rotate "-35,0,25" --quality high --output render3d.png indicator-demo.kicad_pcb
 ```
 
-**3.2 Caixa no SolidWorks.** `python examples/solidworks_caixa_pcb.py C:\caminho\pasta-nova indicator.step` desenha a caixa com as posições tiradas do layout do KiCad (apoios nos quatro furos M2, janela para o LED, abertura para os pinos do conector, tampa com torres que guiam os parafusos), importa o STEP da placa e confere a montagem. As posições estão escritas no script; se o layout mudar, atualize-as.
+**3.2 Caixa no SolidWorks.** `python examples/solidworks_caixa_pcb.py C:\caminho\pasta-nova indicator.step` desenha a caixa em volta da placa (apoios nos quatro furos M2, janela para o LED, abertura para os pinos do conector, tampa com torres que guiam os parafusos), importa o STEP e confere a montagem. Medidas da placa, furos, LED e J1 vêm do `design.json` que o gerador da PCB grava ao lado do STEP: se o layout mudar, a caixa acompanha. Saem SLDPRT, STEP, STL e 3MF de caixa e tampa; por fora, 32 × 24 × 26 mm.
 
 - Estimado para placa de **2 mm**: 3,8 mm entre o componente mais alto e a tampa. O STEP medido tem placa de 1,51 mm; o script soma a diferença.
-- Interferência 0; a contraprova com a placa deslocada acusa 36,24 mm³.
+- Interferência 0; a contraprova com a placa deslocada 2 mm acusa 27,34 mm³.
 - As torres da tampa param 0,8 mm acima da placa de 2 mm: o parafuso aperta a tampa contra a caixa, e a placa fica com essa folga. Antes de imprimir, alongue as torres até ~0,2 mm da placa medida ou prenda a placa com parafusos próprios.
 - Peças de compra: 4 parafusos M2 de ~24 mm. A abertura de 4 × 6 mm passa os pinos do conector, não um conector fêmea com corpo.
 
@@ -194,11 +195,17 @@ kicad-cli pcb export step --output indicator.step indicator-demo.kicad_pcb
 |---|---|
 | *Figura 10. Tampa afastada: torres dos parafusos, janela do LED e abertura do conector; dentro, a placa sobre os apoios.* | *Figura 11. Caixa fechada com a placa dentro; interferência 0.* |
 
-**3.3 Impressão (fatiamento).** Caixa e tampa (virada, torres para cima) no Orca, mesmo perfil do exemplo 1: 120 camadas, 12,08 g, 36 min 31 s. Bambu Studio: 12,11 g.
+**3.3 Impressão (fatiamento).** Os 3MF do SolidWorks vão direto para a CLI do Bambu Studio, sem passar pelo Orca:
 
-![Caixa e tampa fatiadas no OrcaSlicer](docs/img/ex3-caixa-fatiada.png)
+```powershell
+python examples/bambu_fatiar_3mf.py C:\caminho\fatiamento C:\caminho\caixa\Caixa.3MF C:\caminho\caixa\Tampa.3MF
+```
 
-*Figura 12. Caixa e tampa no OrcaSlicer: a miniatura mostra a tampa virada, com as torres para cima; total de 12,08 g e 36 min 31 s em 120 camadas.*
+O 3MF do SolidWorks leva só a malha. Sem perfil, a CLI fecha sozinha; o script monta perfis completos de impressora, processo e filamento a partir dos perfis de sistema da instalação (A1, bico 0,4, "0.20mm Standard", PLA genérico), vira a tampa 180° no 3MF (torres para cima) e fatia: 120 camadas, 9,99 g, 28 min 15 s de impressão (35 min 26 s no total). Nada é enviado à impressora.
+
+![Caixa e tampa fatiadas no Bambu Studio](docs/img/ex3-caixa-fatiada.png)
+
+*Figura 12. Miniatura da mesa gerada pela CLI do Bambu Studio: caixa e tampa virada, com as torres para cima; 9,99 g em 120 camadas.*
 
 **3.4 CAM no FlatCAM.** Importar Gerbers e Excellon com nomes claros, gerar isolação, furação e recorte com a sua biblioteca de ferramentas, e exportar um G-code por ferramenta.
 
@@ -208,7 +215,7 @@ kicad-cli pcb export step --output indicator.step indicator-demo.kicad_pcb
 
 A biblioteca de ferramentas fica num JSON (`config/ttc450-ferramentas.json`): rotação, avanços, profundidades, Z de deslocamento e Z final de cada fresa. O exemplo usa uma ponta V de 30° a −0,2 mm (largura de corte 0,207 mm), brocas de 0,8 a 1,0 mm e fresa de topo de 2 mm para o recorte com quatro pontes. **Os valores são de uma máquina específica; meça os da sua.**
 
-Ordem dos scripts em `examples/cam/`: `gerar_cam_ttc450.py` escreve o Tcl do FlatCAM a partir da biblioteca e do projeto com os Gerbers importados; depois do FlatCAM, `exportar_cam_verificado.py` exporta os programas e registra cada ajuste com hash; `validar_cam_ttc450.py` confere os G-codes; `sincronizar_parametros_cam.py` grava no projeto do FlatCAM os mesmos parâmetros dos G-codes, para a interface mostrar o que foi usado.
+Ordem dos scripts em `examples/cam/`: `importar_kicad_flatcam.py` escreve o Tcl que importa Gerbers e Excellon com nomes claros e leva a placa à origem; `gerar_cam_ttc450.py` escreve o Tcl do CAM a partir da biblioteca e desse projeto; depois do FlatCAM, `exportar_cam_verificado.py` exporta os programas e registra cada ajuste com hash; `validar_cam_ttc450.py` confere os G-codes; `sincronizar_parametros_cam.py` grava no projeto do FlatCAM os mesmos parâmetros dos G-codes, para a interface mostrar o que foi usado.
 
 O validador (`--self-test` roda as fixtures) confere cada G-code antes de ir para o operador: unidade em mm, coordenadas absolutas, rotação e avanço presentes, Z seguro antes do primeiro deslocamento, sem arcos inesperados. Ele **não** simula colisão nem limites da máquina.
 
@@ -254,7 +261,7 @@ A skill instrui o agente a mostrar o código antes de rodar algo arbitrário no 
 | SolidWorks, `AddMate5` | código de erro 1 parece falha | 1 é sucesso (`swAddMateError_NoError`) |
 | SolidWorks, seleção por ponto | pega a face errada | pôr a vista frontal antes de selecionar |
 | SolidWorks, STEP do KiCad | entra como montagem, não como peça | tratar como submontagem |
-| Bambu Studio CLI | fecha com STL solta | fatiar um 3MF com impressora e perfil, gerado no Orca |
+| Bambu Studio CLI | fecha com STL ou 3MF sem perfil; recusa perfil achatado sem `inherits` | `bambu_fatiar_3mf.py`: perfis completos que apontam para o perfil de sistema |
 | FlatCAM 8.991 headless | `isolate` falha sem mensagem | começar o script com `new` |
 | FlatCAM 8.991 headless | `quit_flatcam` não encerra | encerrar o processo pelo PID |
 | Conector MCP do KiCad | cai ao iniciar (não acha `pcbnew`) | usar `kicad-cli` |
@@ -276,4 +283,4 @@ MIT (veja `LICENSE`). SolidWorks é marca da Dassault Systèmes; KiCad, FlatCAM,
 
 - **04/12/2026:** publicação inicial (skill do SolidWorks e demo da flange).
 - **04/12/2026:** ampliação para fabricação digital: três exemplos executados no computador (Orca, SolidWorks, KiCad, FlatCAM), revisados por três agentes revisores e pelo autor. Os scripts dos exemplos 2 e 3 foram rodados no SolidWorks 2025 antes da publicação; nesta cópia pública, só a forma de passar a pasta de saída e o STEP mudou (argumentos em vez de caminhos fixos), e essa mudança foi conferida sem o SolidWorks. Nada foi impresso nem fresado.
-- **04/12/2026:** PCB com a polaridade da entrada (+ e −) na serigrafia e sem rótulos nos furos de fixação; esquemático desenhado com fios (`kicad_esquematico_fios.py`). Cadeia `make_indicator_pcb.py` → `kicad_esquematico_fios.py` rodada no KiCad 10.0.0: ERC 0, DRC 0, paridade 0. O cobre não mudou; o STEP, a caixa e o CAM das figuras são da versão anterior (só a serigrafia difere).
+- **04/12/2026:** PCB com a polaridade da entrada (+ e −) na serigrafia e sem rótulos nos furos de fixação; esquemático desenhado com fios (`kicad_esquematico_fios.py`). Cadeia `make_indicator_pcb.py` → `kicad_esquematico_fios.py` rodada no KiCad 10.0.0: ERC 0, DRC 0, paridade 0. Placa refeita com 26 × 18 mm e trilhas só retas ou a 45° (o gerador recusa outro ângulo); a caixa lê as posições do `design.json` e ficou com 32 × 24 mm. Rodado de novo, nesta ordem: KiCad (ERC, DRC e paridade 0), SolidWorks 2025 (interferência 0, contraprova 27,34 mm³), CLI do Bambu direto do 3MF do SolidWorks (9,99 g) e FlatCAM 8.991 (`importar_kicad_flatcam.py` → `gerar_cam_ttc450.py` → exportação, validação dos 8 G-codes e sincronização). Nada foi impresso nem fresado.
