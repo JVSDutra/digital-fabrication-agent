@@ -1,5 +1,7 @@
 # Exemplos
 
+🇧🇷 Português · [🇺🇸 English](README.en.md)
+
 Os três exemplos do tutorial do [README](../README.md), executados no computador em 04/12/2026. Nada foi impresso nem fresado. Cada script grava só numa pasta nova e confere os resultados com `assert`.
 
 | Script | Exemplo | Papel | Programa | O que faz |

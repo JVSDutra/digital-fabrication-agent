@@ -7,4 +7,5 @@
 - Alterações de scripts exigem conferência de sintaxe e dos riscos alterados. Testar a proteção de saída sem COM não demonstra que a modelagem funciona; registre os dois resultados separadamente.
 - Não remova a guarda de pasta nova nem execute com `-O`. Não feche ou descarte documentos do operador para fazer a demo passar.
 - Binários de CAD e saídas das novas rodadas ficam fora do Git. As imagens e o PDF demonstrativos existentes só devem mudar quando houver pedido e evidências adequadas.
+- **Documentação em dois idiomas:** `README.md`, `examples/README.md` e as páginas de `docs/exemplos/` têm versão em inglês (`*.en.md`). Toda mudança em uma versão atualiza a outra no mesmo commit, com o mesmo conteúdo, números e imagens. O título em português leva os dois nomes; o em inglês, só "Digital Fabrication Agent". As skills ficam só em português.
 - Não declare suporte a versões de aplicativo, servidor ou biblioteca que não foram testadas. Referencie versão e data nas lições de compatibilidade.

@@ -1,6 +1,6 @@
 # Exemplo 3: módulo LED do KiCad à caixa impressa e à fresagem
 
-[← Voltar ao README](../../README.md)
+[← Voltar ao README](../../README.md) · [🇺🇸 English](03-modulo-led.en.md)
 
 | | |
 |---|---|
