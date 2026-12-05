@@ -10,7 +10,8 @@ Os três exemplos do tutorial do [README](../README.md), executados no computado
 | `compare_bambu.py` | 1 a 3 | Bambu Studio CLI | fatia um 3MF gerado no Orca para comparar estimativas |
 | `orca_example_support.py` | 2 (versão Orca) | OrcaSlicer (aba Design) | suporte articulado com duas poses e contraprova |
 | `solidworks_suporte_parametrico.py` | 2 | SolidWorks (COM) | suporte com arquivo de parâmetros, mates, giro, pino retirado e duas variações |
-| `make_indicator_pcb.py` | 3 | Python do KiCad 10 | gera esquemático e PCB do módulo indicador |
+| `make_indicator_pcb.py` | 3 | Python do KiCad 10 | gera PCB (com polaridade da entrada na serigrafia) e esquemático mínimo do módulo indicador |
+| `kicad_esquematico_fios.py` | 3 | Python + KiCad 10 | refaz o esquemático com fios, +5V/GND e bloco de título; renomeia as redes da PCB para manter a paridade |
 | `solidworks_caixa_pcb.py` | 3 | SolidWorks (COM) | caixa e tampa em volta do STEP da PCB, interferência e contraprova |
 | `orca_example_enclosure.py` | 3 (versão Orca) | OrcaSlicer (aba Design) | caixa feita no CAD do Orca; superada pela do SolidWorks para placa de 2 mm |
 | `cam/*.py` | 3 | FlatCAM 8.991 | CAM com a biblioteca de `config/`, exportação rastreada e validação dos G-codes |

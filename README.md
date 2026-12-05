@@ -163,22 +163,27 @@ Para rodar, com o SolidWorks aberto: `python examples/solidworks_suporte_paramet
 
 **Objetivo:** um módulo indicador (entrada de 5 V, resistor de 1 kΩ, LED) com caixa impressa e placa fresada na CNC.
 
-**3.1 KiCad.** Esquemático, PCB, ERC e DRC sem violações, e o modelo 3D da placa.
+**3.1 KiCad.** `make_indicator_pcb.py` (no Python do KiCad) gera a PCB e um esquemático mínimo; `kicad_esquematico_fios.py` troca o esquemático por um desenhado com fios, como num datasheet, e mantém a PCB ligada a ele. ERC, DRC e paridade esquemático × PCB sem violações.
 
 | Esquemático | PCB | 3D |
 |---|---|---|
-| ![Esquemático no KiCad](docs/img/ex3-kicad-esquematico.png) | ![PCB no KiCad](docs/img/ex3-kicad-pcb.jpg) | ![PCB em 3D no KiCad](docs/img/ex3-kicad-3d.png) |
-| *Figura 7. Esquemático: J1 (entrada 5 V), R1 (1 kΩ), D1 (LED) e quatro furos M2. As ligações são por rótulos de rede, sem fios; passa no ERC, mas fica pouco legível.* | *Figura 8. PCB de 30 × 24 mm, trilhas só na face de cima (F.Cu) e furos M2 nos cantos.* | *Figura 9. Visualizador 3D do KiCad; este modelo, exportado em STEP, entra na caixa do SolidWorks.* |
+| ![Esquemático no KiCad](docs/img/ex3-kicad-esquematico.png) | ![PCB no KiCad](docs/img/ex3-kicad-pcb.png) | ![PCB em 3D no KiCad](docs/img/ex3-kicad-3d.png) |
+| *Figura 7. Esquemático com fios: J1 (entrada 5 V), R1 (1 kΩ), D1 (LED), símbolos de +5V e GND e quatro furos M2.* | *Figura 8. PCB de 30 × 24 mm, trilhas só na face de cima (F.Cu), furos M2 nos cantos e a polaridade da entrada (+ e −) na serigrafia, ao lado do J1.* | *Figura 9. Visualizador 3D do KiCad; este modelo, exportado em STEP, entra na caixa do SolidWorks.* |
 
-Exportar tudo pela CLI:
+Gerar, conferir e exportar:
 
 ```powershell
-kicad-cli pcb export gerbers --output gerber/ indicador.kicad_pcb
-kicad-cli pcb export drill --excellon-separate-th --output gerber/ indicador.kicad_pcb
-kicad-cli pcb export step --output indicador.step indicador.kicad_pcb
+& "C:\Program Files\KiCad\10.0\bin\python.exe" examples/make_indicator_pcb.py --libraries "C:\Program Files\KiCad\10.0\share\kicad" --output C:\caminho\pcb
+python examples/kicad_esquematico_fios.py C:\caminho\pcb C:\caminho\pcb-fios
+cd C:\caminho\pcb-fios
+kicad-cli sch erc --severity-all indicator-demo.kicad_sch
+kicad-cli pcb drc --schematic-parity --severity-all indicator-demo.kicad_pcb
+kicad-cli pcb export gerbers --output gerber/ indicator-demo.kicad_pcb
+kicad-cli pcb export drill --excellon-separate-th --output gerber/ indicator-demo.kicad_pcb
+kicad-cli pcb export step --output indicator.step indicator-demo.kicad_pcb
 ```
 
-**3.2 Caixa no SolidWorks.** `python examples/solidworks_caixa_pcb.py C:\caminho\pasta-nova indicador.step` desenha a caixa com as posições tiradas do layout do KiCad (apoios nos quatro furos M2, janela para o LED, abertura para os pinos do conector, tampa com torres que guiam os parafusos), importa o STEP da placa e confere a montagem. As posições estão escritas no script; se o layout mudar, atualize-as.
+**3.2 Caixa no SolidWorks.** `python examples/solidworks_caixa_pcb.py C:\caminho\pasta-nova indicator.step` desenha a caixa com as posições tiradas do layout do KiCad (apoios nos quatro furos M2, janela para o LED, abertura para os pinos do conector, tampa com torres que guiam os parafusos), importa o STEP da placa e confere a montagem. As posições estão escritas no script; se o layout mudar, atualize-as.
 
 - Estimado para placa de **2 mm**: 3,8 mm entre o componente mais alto e a tampa. O STEP medido tem placa de 1,51 mm; o script soma a diferença.
 - Interferência 0; a contraprova com a placa deslocada acusa 36,24 mm³.
@@ -271,3 +276,4 @@ MIT (veja `LICENSE`). SolidWorks é marca da Dassault Systèmes; KiCad, FlatCAM,
 
 - **04/12/2026:** publicação inicial (skill do SolidWorks e demo da flange).
 - **04/12/2026:** ampliação para fabricação digital: três exemplos executados no computador (Orca, SolidWorks, KiCad, FlatCAM), revisados por três agentes revisores e pelo autor. Os scripts dos exemplos 2 e 3 foram rodados no SolidWorks 2025 antes da publicação; nesta cópia pública, só a forma de passar a pasta de saída e o STEP mudou (argumentos em vez de caminhos fixos), e essa mudança foi conferida sem o SolidWorks. Nada foi impresso nem fresado.
+- **04/12/2026:** PCB com a polaridade da entrada (+ e −) na serigrafia e sem rótulos nos furos de fixação; esquemático desenhado com fios (`kicad_esquematico_fios.py`). Cadeia `make_indicator_pcb.py` → `kicad_esquematico_fios.py` rodada no KiCad 10.0.0: ERC 0, DRC 0, paridade 0. O cobre não mudou; o STEP, a caixa e o CAM das figuras são da versão anterior (só a serigrafia difere).

@@ -135,8 +135,7 @@ def main():
         fp.SetPath(path)
         fp.Value().SetVisible(False)
         if part['ref'].startswith('H'):
-            hx,hy=part['pcb']
-            fp.Reference().SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(hx),pcbnew.FromMM(hy+3.5 if hy<112 else hy-3.5)))
+            fp.Reference().SetVisible(False)  # furos de fixação sem rótulo: a serigrafia fica para J1, R1, D1 e a polaridade
         board.Add(fp)
         for pad in fp.Pads():
             number=pad.GetNumber()
@@ -159,6 +158,13 @@ def main():
             trace=pcbnew.PCB_TRACK(board)
             trace.SetStart(point(start));trace.SetEnd(point(end))
             trace.SetLayer(pcbnew.F_Cu);trace.SetWidth(pcbnew.FromMM(.5));trace.SetNet(nets[net]);board.Add(trace)
+    # Polaridade da entrada na serigrafia, ao lado dos pinos do J1: pino 1 = +5 V, pino 2 = GND.
+    for sign,pad in (('+','1'),('-','2')):
+        x,y=coords[('J1',pad)]
+        mark=pcbnew.PCB_TEXT(board)
+        mark.SetText(sign);mark.SetLayer(pcbnew.F_SilkS);mark.SetPosition(point((x-2.8,y)))
+        mark.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.5),pcbnew.FromMM(1.5)));mark.SetTextThickness(pcbnew.FromMM(.3))
+        board.Add(mark)
     pcbnew.SaveBoard(str(out/(name+'.kicad_pcb')),board)
     report={'kicad':pcbnew.GetBuildVersion(),'board_mm':[30,24,1.6],
             'holes_local_mm':[[3,3],[27,3],[27,21],[3,21]],'pad_positions':{str(k):v for k,v in coords.items()},
