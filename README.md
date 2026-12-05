@@ -5,16 +5,27 @@
 ![Windows](https://img.shields.io/badge/plataforma-Windows-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
+![Feito por Claude](https://img.shields.io/badge/feito%20por-Claude-D97757?logo=claude&logoColor=white)
+![Feito por Codex](https://img.shields.io/badge/feito%20por-Codex-412991?logo=openai&logoColor=white)
+![Feito por Antigravity](https://img.shields.io/badge/feito%20por-Antigravity%20%28Gemini%29-4285F4?logo=googlegemini&logoColor=white)
+![Feito por Qwen](https://img.shields.io/badge/feito%20por-Qwen-615CED)
 
 Você descreve a peça ou o módulo, e o agente faz a cadeia de trabalho: modela, confere medidas e interferências, exporta, fatia para impressão 3D e prepara a fresagem da placa. Cada etapa termina com números conferidos e imagens. **O agente para antes da máquina:** imprimir, fresar ou mover uma CNC exige uma pessoa e autorização específica.
 
 ![Os três exemplos impressos numa bancada de eletrônica, com o notebook mostrando os agentes trabalhando em paralelo](docs/img/bancada.jpg)
 
-*Os três exemplos sobre a bancada, renderizados no Blender pelo agente. No notebook, os agentes rodando em paralelo no T3 Code.*
+*Os três exemplos sobre a bancada, renderizados no Blender pelo Claude. No notebook, os agentes rodando em paralelo no T3 Code.*
 
-> **Tudo aqui foi feito por agentes de IA.** Os modelos, a placa, a caixa, os fatiamentos, o CAM, as imagens, os scripts e esta documentação foram produzidos por agentes (Claude Code e Codex), operando os programas abertos no computador, e revisados por agentes de outros modelos. A pessoa descreveu o que queria, informou máquina, ferramentas e filamento, e aprovou cada etapa.
+> **100% feito por agentes de IA.** Modelos, placa, caixa, fatiamentos, CAM, renders, animações, scripts e esta documentação foram produzidos por agentes operando os programas abertos no computador. A pessoa descreveu o que queria, informou máquina, ferramentas e filamento, e aprovou cada etapa.
 
-> *English summary:* agent skills for digital fabrication on Windows (SolidWorks, KiCad, FlatCAM, OrcaSlicer/Bambu Studio, Blender). Three worked examples, all produced by AI agents, with scripts, checks and screenshots. Nothing is sent to a machine. Docs are in Portuguese.
+| Agente | Modelo | O que fez |
+|---|---|---|
+| **Claude** (Claude Code) | Claude Opus 5.5 | refez o exemplo 3 (placa no KiCad, caixa no SolidWorks, fatiamento no Bambu, CAM no FlatCAM), participou do exemplo 2, revisou a fabricação, fez os renders e as animações no Blender e escreveu esta documentação |
+| **Codex** | modelos GPT do Codex | planejou e coordenou os três exemplos, modelou o cupom no Orca, fez o suporte no SolidWorks, a primeira versão do CAM da TTC450 e a biblioteca de ferramentas do FlatCAM, consolidou as revisões e revisou o README (Codex Luna) |
+| **Antigravity** | Gemini 4 Hydrogen | revisou a fabricação digital e a organização do README |
+| **Qwen** (Qwen Code) | Qwen4-max | revisou a fabricação digital e a organização do README |
+
+> *English summary:* agent skills for digital fabrication on Windows (SolidWorks, KiCad, FlatCAM, OrcaSlicer/Bambu Studio, Blender). Three worked examples, 100% produced by AI agents (Claude, Codex, Antigravity/Gemini and Qwen), with scripts, checks and screenshots. Nothing is sent to a machine. Docs are in Portuguese.
 
 [Exemplos](#exemplos) · [Como funciona](#como-funciona) · [O que o agente precisa](#o-que-o-agente-precisa-saber) · [Instalação](#instalação) · [Como pedir](#como-pedir-ao-agente) · [Roadmap](#roadmap) · [Limites](#limites-e-segurança)
 
@@ -26,13 +37,7 @@ Você descreve a peça ou o módulo, e o agente faz a cadeia de trabalho: modela
 | <img src="docs/img/ex2-braco-45.png" alt="Suporte com o braço girado 45 graus" width="180"> | [**2. Suporte articulado**](docs/exemplos/02-suporte-solidworks.md)<br>intermediário | SolidWorks | Base, braço e pino com mates que giram e desmontam; um arquivo de parâmetros muda as três peças de uma vez. |
 | <img src="docs/img/ex3-caixa-aberta.png" alt="Caixa com a placa e a tampa afastada" width="180"> | [**3. Módulo LED**](docs/exemplos/03-modulo-led.md)<br>avançado | KiCad, SolidWorks, Bambu Studio, FlatCAM | Placa com trilhas a 45°, caixa feita em volta do modelo 3D da placa, fatiamento direto do 3MF e G-code de isolação, furação e recorte. |
 
-| Cupom: só o pino de 0,6 mm entra | Suporte na parede: o braço gira no pino | Módulo: liga os fios e o LED acende |
-|---|---|---|
-| ![Animação do cupom](docs/img/ex1-anim.gif) | ![Animação do suporte](docs/img/ex2-anim.gif) | ![Animação do módulo LED](docs/img/ex3-anim.gif) |
-
-*Animações feitas no Blender pelo agente, com as malhas exportadas dos próprios exemplos. São ilustrações: qual pino entra de verdade depende da sua impressora.*
-
-"Testado" quer dizer que o script rodou num computador com os programas instalados, com conferências numéricas; veja [Limites](#limites-e-segurança). A lista de scripts está em [`examples/`](examples/README.md).
+Cada página tem a animação do exemplo, o passo a passo do agente e como rodar. "Testado" quer dizer que o script rodou num computador com os programas instalados, com conferências numéricas; veja [Limites](#limites-e-segurança). A lista de scripts está em [`examples/`](examples/README.md).
 
 ## Como funciona
 

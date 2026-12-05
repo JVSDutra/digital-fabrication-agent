@@ -10,7 +10,7 @@
 | **Scripts principais** | [`orca_coupon.py`](../../examples/orca_coupon.py), [`orca_complete_coupon.py`](../../examples/orca_complete_coupon.py) |
 | **Apoio** | [`orca_mcp_client.py`](../../examples/orca_mcp_client.py) (cliente do MCP), [`compare_bambu.py`](../../examples/compare_bambu.py) (conferência no Bambu), [`render_models.py`](../../examples/render_models.py) (render) |
 
-> Tudo nesta página foi feito por agentes de IA, operando os programas no computador; a pessoa aprovou cada etapa.
+> **100% feito por agentes de IA**, operando os programas no computador; a pessoa só descreveu o pedido e aprovou cada etapa. Planejamento, modelagem no Orca e fatiamento: **Codex**. Render, animação e esta página: **Claude**. Revisão: **Codex**, **Antigravity (Gemini)** e **Qwen**.
 
 ![Cupom renderizado no Blender](../img/ex1-cupom-render.png)
 

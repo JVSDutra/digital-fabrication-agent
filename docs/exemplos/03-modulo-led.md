@@ -9,7 +9,7 @@
 | **Nível** | Avançado |
 | **Scripts** | [`make_indicator_pcb.py`](../../examples/make_indicator_pcb.py), [`kicad_esquematico_fios.py`](../../examples/kicad_esquematico_fios.py), [`solidworks_caixa_pcb.py`](../../examples/solidworks_caixa_pcb.py), [`bambu_fatiar_3mf.py`](../../examples/bambu_fatiar_3mf.py), [`cam/`](../../examples/cam/) |
 
-> Tudo nesta página foi feito por agentes de IA, operando os programas no computador; a pessoa aprovou cada etapa.
+> **100% feito por agentes de IA**, operando os programas no computador; a pessoa só descreveu o pedido e aprovou cada etapa. Planejamento e primeira versão do CAM da TTC450: **Codex**. Placa refeita, caixa, fatiamento, CAM final, render, animação e esta página: **Claude**. Revisão: **Codex**, **Antigravity (Gemini)** e **Qwen**.
 
 ![Caixa com a PCB e a tampa afastada](../img/ex3-caixa-aberta.png)
 

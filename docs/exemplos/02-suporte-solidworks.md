@@ -9,7 +9,7 @@
 | **Nível** | Intermediário |
 | **Script** | [`solidworks_suporte_parametrico.py`](../../examples/solidworks_suporte_parametrico.py); alternativa sem SolidWorks, no CAD do Orca: [`orca_example_support.py`](../../examples/orca_example_support.py) |
 
-> Tudo nesta página foi feito por agentes de IA, operando os programas no computador; a pessoa aprovou cada etapa.
+> **100% feito por agentes de IA**, operando os programas no computador; a pessoa só descreveu o pedido e aprovou cada etapa. Planejamento, peças, montagem e variações no SolidWorks: **Codex** e **Claude**. Render, animação e esta página: **Claude**. Revisão: **Codex**, **Antigravity (Gemini)** e **Qwen**.
 
 ![Braço girado 45 graus](../img/ex2-braco-45.png)
 
