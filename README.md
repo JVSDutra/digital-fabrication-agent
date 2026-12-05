@@ -1,4 +1,6 @@
-# Digital Fabrication Agent
+# Digital Fabrication Agent · Agente de Fabricação Digital
+
+🇧🇷 Português · [🇺🇸 English](README.en.md)
 
 **Skills para um agente de IA projetar, conferir e preparar fabricação digital: CAD, PCB, CAM e fatiamento**
 
@@ -24,8 +26,6 @@ Você descreve a peça ou o módulo, e o agente faz a cadeia de trabalho: modela
 | **Codex** | modelos GPT do Codex | planejou e coordenou os três exemplos, modelou o cupom no Orca, fez o suporte no SolidWorks, a primeira versão do CAM da TTC450 e a biblioteca de ferramentas do FlatCAM, consolidou as revisões e revisou o README (Codex Luna) |
 | **Antigravity** | Gemini 4 Hydrogen | revisou a fabricação digital e a organização do README |
 | **Qwen** (Qwen Code) | Qwen4-max | revisou a fabricação digital e a organização do README |
-
-> *English summary:* agent skills for digital fabrication on Windows (SolidWorks, KiCad, FlatCAM, OrcaSlicer/Bambu Studio, Blender). Three worked examples, 100% produced by AI agents (Claude, Codex, Antigravity/Gemini and Qwen), with scripts, checks and screenshots. Nothing is sent to a machine. Docs are in Portuguese.
 
 [Exemplos](#exemplos) · [Como funciona](#como-funciona) · [O que o agente precisa](#o-que-o-agente-precisa-saber) · [Instalação](#instalação) · [Como pedir](#como-pedir-ao-agente) · [Roadmap](#roadmap) · [Limites](#limites-e-segurança)
 
@@ -216,6 +216,6 @@ MIT (veja `LICENSE`). SolidWorks é marca da Dassault Systèmes; KiCad, FlatCAM,
 - Publicação inicial: skill do SolidWorks e demo da flange.
 - Ampliação para fabricação digital, com três exemplos feitos por agentes e revisados por agentes de outros modelos.
 - Placa do exemplo 3 refeita (26 × 18 mm, trilhas retas ou a 45°, polaridade na serigrafia, esquemático com fios); a caixa lê as posições do `design.json`; fatiamento direto do 3MF na CLI do Bambu.
-- Uma página por exemplo, render da bancada e animações no Blender.
+- Uma página por exemplo, render da bancada e animações no Blender; versão em inglês.
 
 </details>

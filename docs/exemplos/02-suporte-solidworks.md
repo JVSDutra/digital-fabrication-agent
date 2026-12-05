@@ -1,6 +1,6 @@
 # Exemplo 2: suporte articulado paramétrico no SolidWorks
 
-[← Voltar ao README](../../README.md)
+[← Voltar ao README](../../README.md) · [🇺🇸 English](02-suporte-solidworks.en.md)
 
 | | |
 |---|---|

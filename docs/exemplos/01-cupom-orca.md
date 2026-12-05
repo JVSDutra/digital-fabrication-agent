@@ -1,6 +1,6 @@
 # Exemplo 1: cupom de encaixe no OrcaSlicer
 
-[← Voltar ao README](../../README.md)
+[← Voltar ao README](../../README.md) · [🇺🇸 English](01-cupom-orca.en.md)
 
 | | |
 |---|---|
