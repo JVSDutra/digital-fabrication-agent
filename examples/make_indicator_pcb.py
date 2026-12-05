@@ -57,16 +57,19 @@ def main():
     out.mkdir(parents=True,exist_ok=False)
     name='indicator-demo'
     root_id=uid()
+    # Placa 26 x 18 mm com origem em (100, 100); trilhas so retas ou a 45 graus (sem cantos de 90).
+    ox,oy,W,H=100,100,26,18
     parts=[{'ref':'J1','lib':'Connector_Generic','symbol':'Conn_01x02','value':'5V_IN',
             'fp':'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',
-            'sch':(76.2,76.2),'pcb':(107,106),'nets':{'1':'VIN','2':'GND'}},
+            'sch':(76.2,76.2),'pcb':(107,107.5),'nets':{'1':'VIN','2':'GND'}},
            {'ref':'R1','lib':'Device','symbol':'R','value':'1k',
             'fp':'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal',
-            'sch':(106.68,76.2),'pcb':(112,105),'nets':{'1':'VIN','2':'LED_A'}},
+            'sch':(106.68,76.2),'pcb':(110.5,104),'nets':{'1':'VIN','2':'LED_A'}},
            {'ref':'D1','lib':'Device','symbol':'LED','value':'LED_RED',
-            'fp':'LED_THT:LED_D5.0mm','sch':(137.16,76.2),'pcb':(117,114),
+            'fp':'LED_THT:LED_D5.0mm','sch':(137.16,76.2),'pcb':(115.58,112),
             'nets':{'1':'GND','2':'LED_A'}}]
-    for i,position in enumerate(((103,103),(127,103),(127,121),(103,121)),1):
+    holes=[(3,3),(W-3,3),(W-3,H-3),(3,H-3)]
+    for i,position in enumerate(((ox+hx,oy+hy) for hx,hy in holes),1):
         parts.append({'ref':'H'+str(i),'lib':'Mechanical','symbol':'MountingHole','value':'M2',
                       'fp':'MountingHole:MountingHole_2.2mm_M2','sch':(50.8+i*20.32,111.76),
                       'pcb':position,'nets':{}})
@@ -135,15 +138,14 @@ def main():
         fp.SetPath(path)
         fp.Value().SetVisible(False)
         if part['ref'].startswith('H'):
-            hx,hy=part['pcb']
-            fp.Reference().SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(hx),pcbnew.FromMM(hy+3.5 if hy<112 else hy-3.5)))
+            fp.Reference().SetVisible(False)  # furos de fixação sem rótulo: a serigrafia fica para J1, R1, D1 e a polaridade
         board.Add(fp)
         for pad in fp.Pads():
             number=pad.GetNumber()
             if number in part['nets']:
                 pad.SetNet(nets[part['nets'][number]])
                 coords[(part['ref'],number)]=tuple(pcbnew.ToMM(v) for v in pad.GetPosition())
-    outline=[(100,100),(130,100),(130,124),(100,124),(100,100)]
+    outline=[(ox,oy),(ox+W,oy),(ox+W,oy+H),(ox,oy+H),(ox,oy)]
     def point(p):
         return pcbnew.VECTOR2I(*(pcbnew.FromMM(v) for v in p))
     for start,end in zip(outline,outline[1:]):
@@ -151,17 +153,27 @@ def main():
         edge.SetShape(pcbnew.SHAPE_T_SEGMENT)
         edge.SetStart(point(start));edge.SetEnd(point(end))
         edge.SetLayer(pcbnew.Edge_Cuts);edge.SetWidth(pcbnew.FromMM(.05));board.Add(edge)
-    paths=[('VIN',[coords[('J1','1')],(110,106),(110,105),coords[('R1','1')]]),
-           ('LED_A',[coords[('R1','2')],(123,105),(123,114),coords[('D1','2')]]),
-           ('GND',[coords[('D1','1')],(117,117),(107,117),coords[('J1','2')]])]
+    j2=coords[('J1','2')];d1=coords[('D1','1')]
+    paths=[('VIN',[coords[('J1','1')],coords[('R1','1')]]),  # uma diagonal a 45 graus
+           ('LED_A',[coords[('R1','2')],coords[('D1','2')]]),  # reta vertical
+           ('GND',[d1,(j2[0]+d1[1]-j2[1],d1[1]),j2])]  # horizontal e chanfro a 45 graus ate o J1
     for net,points in paths:
         for start,end in zip(points,points[1:]):
+            dx,dy=abs(end[0]-start[0]),abs(end[1]-start[1])
+            assert min(dx,dy)<1e-6 or abs(dx-dy)<1e-6,('trilha fora de 0/45/90 graus',net,start,end)
             trace=pcbnew.PCB_TRACK(board)
             trace.SetStart(point(start));trace.SetEnd(point(end))
             trace.SetLayer(pcbnew.F_Cu);trace.SetWidth(pcbnew.FromMM(.5));trace.SetNet(nets[net]);board.Add(trace)
+    # Polaridade da entrada na serigrafia, ao lado dos pinos do J1: pino 1 = +5 V, pino 2 = GND.
+    for sign,pad in (('+','1'),('-','2')):
+        x,y=coords[('J1',pad)]
+        mark=pcbnew.PCB_TEXT(board)
+        mark.SetText(sign);mark.SetLayer(pcbnew.F_SilkS);mark.SetPosition(point((x-2.8,y)))
+        mark.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.5),pcbnew.FromMM(1.5)));mark.SetTextThickness(pcbnew.FromMM(.3))
+        board.Add(mark)
     pcbnew.SaveBoard(str(out/(name+'.kicad_pcb')),board)
-    report={'kicad':pcbnew.GetBuildVersion(),'board_mm':[30,24,1.6],
-            'holes_local_mm':[[3,3],[27,3],[27,21],[3,21]],'pad_positions':{str(k):v for k,v in coords.items()},
+    report={'kicad':pcbnew.GetBuildVersion(),'board_mm':[W,H,1.6],'origin_mm':[ox,oy],
+            'holes_local_mm':[list(h) for h in holes],'pad_positions':{str(k):v for k,v in coords.items()},
             'circuit':'Entrada demonstrativa 5 V, resistor 1 kohm em serie com LED; sem alimentacao real.',
             'assumed_led_drop_v':2,'estimated_current_ma':3,'physical_test':False}
     (out/'design.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
