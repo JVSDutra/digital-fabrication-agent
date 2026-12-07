@@ -9,6 +9,8 @@
 | **Level** | Advanced |
 | **Scripts** | [`make_indicator_pcb.py`](../../examples/make_indicator_pcb.py), [`kicad_esquematico_fios.py`](../../examples/kicad_esquematico_fios.py), [`solidworks_caixa_pcb.py`](../../examples/solidworks_caixa_pcb.py), [`bambu_fatiar_3mf.py`](../../examples/bambu_fatiar_3mf.py), [`cam/`](../../examples/cam/) |
 
+> On 2026-12-06, FlatCAM Evo 1.12 also imported the five Gerber/Excellon files and saved/reopened a `.FlatPrj` through the CLI. The CAM generation demonstrated here used FlatCAM 8.991; Evo toolpaths have not yet been validated. [FlatCAM Evo repository](https://github.com/MariusAdrian88/FlatCAM_Evo).
+
 > **100% made by AI agents**, operating the applications on the computer; the person only described the request and approved every step. Planning and first version of the TTC450 CAM: **Codex**. Redone board, enclosure, slicing, final CAM, render, animation and this page: **Claude**. Review: **Codex**, **Antigravity (Gemini)** and **Qwen**.
 
 ![Enclosure with the PCB and the lid lifted](../img/ex3-caixa-aberta.png)

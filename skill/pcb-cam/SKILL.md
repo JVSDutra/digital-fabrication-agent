@@ -24,7 +24,9 @@ Ao criar ou alterar layout e esquemático, siga estas regras e confira-as antes 
 ## CAM e máquina
 
 - Para CAM, registre face/espelhamento, unidade, origem, fresa, profundidades, passes, avanço, altura segura e pós-processador. Não use valores de uma máquina como padrão universal.
+- FlatCAM Evo 1.12 foi usado somente para importar Gerber/Excellon e salvar/reabrir `.FlatPrj`; o fluxo CAM completo continua testado no FlatCAM 8.991. Veja o [upstream do Evo](https://github.com/MariusAdrian88/FlatCAM_Evo).
 - Confirme a sintaxe Tcl/headless do FlatCAM instalado. Proteja caminhos com espaços e não concatene entradas como código Tcl.
+- O Evo documenta ferramentas CAM e Tcl/headless, mas as trajetorias e G-code ainda nao foram validados nesta estacao. O sender integrado esta desativado; use Candle como etapa separada e controlada pelo operador.
 - Valide trajetória com ferramenta que compreenda os modos, arcos e offsets do dialeto; regex de XYZ não é simulador de colisão.
 - Candle é um sender: visualizar não autoriza homing, movimento, spindle/laser ou envio de G-code. Não contorne bloqueios de movimento por ações genéricas de GUI. Operação CNC requer autorização específica e operador.
 

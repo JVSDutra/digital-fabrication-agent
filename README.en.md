@@ -73,6 +73,7 @@ The skills are written in Portuguese; agents read them in any language.
 | Slicing and estimates | OrcaSlicer; Bambu Studio | Orca MCP; Bambu CLI | Tested, slicing only |
 | Schematic, PCB, ERC/DRC, Gerber, STEP | KiCad 10 | `kicad-cli` and KiCad's Python | Tested (example 3) |
 | Isolation, drilling, cutout, G-code | FlatCAM 8.991 | Tcl | Tested, not milled |
+| Project import | FlatCAM Evo 1.12 | CLI/headless Tcl | Imported F_Cu, B_Cu, Edge_Cuts and PTH/NPTH; saved and reopened `.FlatPrj` via CLI; no CAM generated. [Upstream](https://github.com/MariusAdrian88/FlatCAM_Evo) |
 | Meshes, renders and animations | Blender 5.3 | `--background --python` | Tested, render only |
 | Sending to the CNC | Candle | — | [Roadmap](#roadmap) |
 | Resin printing | resin slicers | — | [Roadmap](#roadmap) |
@@ -134,6 +135,7 @@ Examples 2 and 3 also run as a **standalone script** (`python script.py`), conne
 |---|---|---|
 | KiCad 10 | official installer | `kicad-cli version` |
 | FlatCAM 8.991 | Windows installer | opens with `--shellfile=script.tcl` |
+| FlatCAM Evo 1.12 | Windows installer | [GitHub and releases](https://github.com/MariusAdrian88/FlatCAM_Evo) |
 | OrcaSlicer | stable for use; **nightly** for the MCP and the Design tab | start with `--mcp-port 13629` on a separate data folder (`--datadir`) |
 | Bambu Studio | official installer | `bambu-studio.exe --help` |
 | Blender (renders only) | official installer | `blender --version` |
