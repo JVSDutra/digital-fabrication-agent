@@ -70,8 +70,8 @@ Você ──► Agente (Claude Code, Codex...) ──► Skill (regras + liçõe
 | Modelagem simples dentro do fatiador | OrcaSlicer nightly | MCP nativo do Orca | Testado (exemplo 1) |
 | Fatiamento e estimativas | OrcaSlicer; Bambu Studio | MCP do Orca; CLI do Bambu | Testado, só fatiamento |
 | Esquemático, PCB, ERC/DRC, Gerber, STEP | KiCad 10 | `kicad-cli` e Python do KiCad | Testado (exemplo 3) |
-| Isolação, furação, recorte, G-code | FlatCAM 8.991 | Tcl | Testado, sem fresar |
-| Isolacao e projeto FlatCAM | FlatCAM Evo 1.12 | CLI/headless Tcl | Importou F_Cu, B_Cu, Edge_Cuts e PTH/NPTH; projeto `.FlatPrj` salvo e reaberto via CLI; sem gerar CAM. [Upstream](https://github.com/MariusAdrian88/FlatCAM_Evo) |
+| Isolação, furação, recorte, G-code | FlatCAM 8.991 | Tcl | Testado historicamente, sem fresar |
+| CAM completo e exportação | FlatCAM Evo 1.12 | CLI/headless Tcl | Fluxo do exemplo 3 executado em 07/12/2026: Gerber/Excellon, geometrias CAM, jobs CNC e oito G-codes exportados. G-code não validado integralmente para execução; sem fresar. [Upstream](https://github.com/MariusAdrian88/FlatCAM_Evo) |
 | Malhas, renders e animações | Blender 5.3 | `--background --python` | Testado, só render |
 | Envio à CNC | Candle | — | [Roadmap](#roadmap) |
 | Impressão em resina | fatiadores de resina | — | [Roadmap](#roadmap) |
