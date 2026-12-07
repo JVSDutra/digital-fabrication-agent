@@ -5,11 +5,11 @@
 | | |
 |---|---|
 | **What it is** | An indicator module (5 V input, 1 kΩ resistor, red LED) with a 26 × 18 mm board, an enclosure printed in PLA and G-code to mill the board on a CNC. The same geometry goes through four applications. |
-| **Applications** | KiCad 10 (`kicad-cli` and KiCad's Python), SolidWorks 2025 (COM API), Bambu Studio (CLI), FlatCAM 8.991 (Tcl) |
+| **Applications** | KiCad 10 (`kicad-cli` and KiCad's Python), SolidWorks 2025 (COM API), Bambu Studio (CLI), FlatCAM 8.991 (original CAM) and FlatCAM Evo 1.12 (CAM rerun via CLI/headless) |
 | **Level** | Advanced |
 | **Scripts** | [`make_indicator_pcb.py`](../../examples/make_indicator_pcb.py), [`kicad_esquematico_fios.py`](../../examples/kicad_esquematico_fios.py), [`solidworks_caixa_pcb.py`](../../examples/solidworks_caixa_pcb.py), [`bambu_fatiar_3mf.py`](../../examples/bambu_fatiar_3mf.py), [`cam/`](../../examples/cam/) |
 
-> On 2026-12-06, FlatCAM Evo 1.12 also imported the five Gerber/Excellon files and saved/reopened a `.FlatPrj` through the CLI. The CAM generation demonstrated here used FlatCAM 8.991; Evo toolpaths have not yet been validated. [FlatCAM Evo repository](https://github.com/MariusAdrian88/FlatCAM_Evo).
+> On 2026-12-07, the example 3 CAM workflow was also run in FlatCAM Evo 1.12: Gerber/Excellon import, geometry, CNC jobs, and eight G-code files exported via CLI/headless. The original CAM on this page was generated in FlatCAM 8.991. The Evo G-code was not fully validated for execution, and no milling was performed. [FlatCAM Evo repository](https://github.com/MariusAdrian88/FlatCAM_Evo).
 
 > **100% made by AI agents**, operating the applications on the computer; the person only described the request and approved every step. Planning and first version of the TTC450 CAM: **Codex**. Redone board, enclosure, slicing, final CAM, render, animation and this page: **Claude**. Review: **Codex**, **Antigravity (Gemini)** and **Qwen**.
 
