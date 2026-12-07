@@ -5,9 +5,12 @@
 | | |
 |---|---|
 | **O que é** | Um módulo indicador (entrada de 5 V, resistor de 1 kΩ, LED vermelho) com placa de 26 × 18 mm, caixa impressa em PLA e G-code para fresar a placa numa CNC. A mesma geometria passa por quatro programas. |
-| **Programas** | KiCad 10 (`kicad-cli` e Python do KiCad), SolidWorks 2025 (API COM), Bambu Studio (CLI), FlatCAM 8.991 (Tcl) |
+| **Programas** | KiCad 10 (`kicad-cli` e Python do KiCad), SolidWorks 2025 (API COM), Bambu Studio (CLI), FlatCAM 8.991 (CAM original) e FlatCAM Evo 1.12 (reexecução CAM via CLI/headless) |
+
 | **Nível** | Avançado |
 | **Scripts** | [`make_indicator_pcb.py`](../../examples/make_indicator_pcb.py), [`kicad_esquematico_fios.py`](../../examples/kicad_esquematico_fios.py), [`solidworks_caixa_pcb.py`](../../examples/solidworks_caixa_pcb.py), [`bambu_fatiar_3mf.py`](../../examples/bambu_fatiar_3mf.py), [`cam/`](../../examples/cam/) |
+
+> Em 07/12/2026, o fluxo CAM do exemplo 3 também foi executado no FlatCAM Evo 1.12: importação Gerber/Excellon, geometrias, jobs CNC e oito G-codes exportados via CLI/headless. O CAM original desta página foi gerado no FlatCAM 8.991. Os G-codes do Evo não foram validados integralmente para execução e não houve fresagem. [Repositório FlatCAM Evo](https://github.com/MariusAdrian88/FlatCAM_Evo).
 
 > **100% feito por agentes de IA**, operando os programas no computador; a pessoa só descreveu o pedido e aprovou cada etapa. Planejamento e primeira versão do CAM da TTC450: **Codex**. Placa refeita, caixa, fatiamento, CAM final, render, animação e esta página: **Claude**. Revisão: **Codex**, **Antigravity (Gemini)** e **Qwen**.
 

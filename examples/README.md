@@ -18,6 +18,7 @@ Os três exemplos do tutorial do [README](../README.md), executados no computado
 | `bambu_fatiar_3mf.py` | 3 | principal | Bambu Studio CLI | fatia os 3MF do SolidWorks com perfis de sistema completos e a tampa virada |
 | `orca_example_enclosure.py` | 3 (versão Orca) | alternativa | OrcaSlicer (aba Design) | caixa feita no CAD do Orca; superada pela do SolidWorks para placa de 2 mm |
 | `cam/*.py` | 3 | principal | FlatCAM 8.991 | importação dos Gerbers, CAM com a biblioteca de `config/`, exportação rastreada e validação dos G-codes |
+| `CAM FlatCAM Evo` | 3 | apoio | FlatCAM Evo 1.12 | Gerber/Excellon, geometrias, jobs CNC e oito G-codes via CLI/headless; trajetória não validada integralmente para execução |
 | `render_models.py` | apoio | apoio | Blender | render técnico e envelope de STLs |
 
 Os parâmetros de CAM em `config/ttc450-ferramentas.json` são de uma máquina específica; meça e substitua pelos da sua.

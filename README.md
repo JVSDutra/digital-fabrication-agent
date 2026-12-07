@@ -70,7 +70,8 @@ Você ──► Agente (Claude Code, Codex...) ──► Skill (regras + liçõe
 | Modelagem simples dentro do fatiador | OrcaSlicer nightly | MCP nativo do Orca | Testado (exemplo 1) |
 | Fatiamento e estimativas | OrcaSlicer; Bambu Studio | MCP do Orca; CLI do Bambu | Testado, só fatiamento |
 | Esquemático, PCB, ERC/DRC, Gerber, STEP | KiCad 10 | `kicad-cli` e Python do KiCad | Testado (exemplo 3) |
-| Isolação, furação, recorte, G-code | FlatCAM 8.991 | Tcl | Testado, sem fresar |
+| Isolação, furação, recorte, G-code | FlatCAM 8.991 | Tcl | Testado historicamente, sem fresar |
+| CAM completo e exportação | FlatCAM Evo 1.12 | CLI/headless Tcl | Fluxo do exemplo 3 executado em 07/12/2026: Gerber/Excellon, geometrias CAM, jobs CNC e oito G-codes exportados. G-code não validado integralmente para execução; sem fresar. [Upstream](https://github.com/MariusAdrian88/FlatCAM_Evo) |
 | Malhas, renders e animações | Blender 5.3 | `--background --python` | Testado, só render |
 | Envio à CNC | Candle | — | [Roadmap](#roadmap) |
 | Impressão em resina | fatiadores de resina | — | [Roadmap](#roadmap) |
@@ -132,6 +133,7 @@ Os exemplos 2 e 3 também rodam como **script avulso** (`python script.py`), con
 |---|---|---|
 | KiCad 10 | instalador oficial | `kicad-cli version` |
 | FlatCAM 8.991 | instalador Windows | abre com `--shellfile=script.tcl` |
+| FlatCAM Evo 1.12 | Instalador Windows | [GitHub e releases](https://github.com/MariusAdrian88/FlatCAM_Evo) |
 | OrcaSlicer | estável para uso; **nightly** para o MCP e a aba Design | inicie com `--mcp-port 13629` em uma pasta de dados separada (`--datadir`) |
 | Bambu Studio | instalador oficial | `bambu-studio.exe --help` |
 | Blender (só para renders) | instalador oficial | `blender --version` |

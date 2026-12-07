@@ -72,7 +72,8 @@ The skills are written in Portuguese; agents read them in any language.
 | Simple modeling inside the slicer | OrcaSlicer nightly | Orca's native MCP | Tested (example 1) |
 | Slicing and estimates | OrcaSlicer; Bambu Studio | Orca MCP; Bambu CLI | Tested, slicing only |
 | Schematic, PCB, ERC/DRC, Gerber, STEP | KiCad 10 | `kicad-cli` and KiCad's Python | Tested (example 3) |
-| Isolation, drilling, cutout, G-code | FlatCAM 8.991 | Tcl | Tested, not milled |
+| Isolation, drilling, cutout, G-code | FlatCAM 8.991 | Tcl | Historically tested, not milled |
+| Full CAM and export | FlatCAM Evo 1.12 | CLI/headless Tcl | Example 3 workflow run on 2026-12-07: Gerber/Excellon, CAM geometry, CNC jobs and eight G-code files exported. G-code not fully validated for execution; not milled. [Upstream](https://github.com/MariusAdrian88/FlatCAM_Evo) |
 | Meshes, renders and animations | Blender 5.3 | `--background --python` | Tested, render only |
 | Sending to the CNC | Candle | — | [Roadmap](#roadmap) |
 | Resin printing | resin slicers | — | [Roadmap](#roadmap) |
@@ -134,6 +135,7 @@ Examples 2 and 3 also run as a **standalone script** (`python script.py`), conne
 |---|---|---|
 | KiCad 10 | official installer | `kicad-cli version` |
 | FlatCAM 8.991 | Windows installer | opens with `--shellfile=script.tcl` |
+| FlatCAM Evo 1.12 | Windows installer | [GitHub and releases](https://github.com/MariusAdrian88/FlatCAM_Evo) |
 | OrcaSlicer | stable for use; **nightly** for the MCP and the Design tab | start with `--mcp-port 13629` on a separate data folder (`--datadir`) |
 | Bambu Studio | official installer | `bambu-studio.exe --help` |
 | Blender (renders only) | official installer | `blender --version` |
