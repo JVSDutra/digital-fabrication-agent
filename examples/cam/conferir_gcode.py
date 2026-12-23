@@ -14,34 +14,56 @@ import statistics
 from pathlib import Path
 
 
+G_OK = {0, 1, 4, 17, 21, 90, 94}
+PALAVRAS = re.compile(r'(?:\s*[GMXYZFSPT]-?\d+(?:\.\d+)?)*\s*')
+
+
+def palavras(linha):
+    """[(letra, numero)] de um bloco. Aceita so o subconjunto do FlatCAM: comentario em linha propria,
+    maiusculas, sem arcos, sem G53/G91/G20. O resto e recusado, em vez de interpretado pela metade."""
+    if re.fullmatch(r'\s*\([^()]*\)\s*', linha):
+        return []
+    assert PALAVRAS.fullmatch(linha), f'bloco nao suportado: {linha!r}'
+    w = [(k, float(v)) for k, v in re.findall(r'([A-Z])(-?\d+(?:\.\d+)?)', linha)]
+    for k, v in w:
+        assert k != 'G' or v in G_OK, f'G{v:g} nao suportado: {linha!r}'
+    for eixo in 'XYZ':
+        assert sum(k == eixo for k, _ in w) <= 1, f'eixo repetido: {linha!r}'
+    return w
+
+
 def ler(path, espera):
+    """Trechos (x0, y0, x1, y1) percorridos abaixo da superficie (Z < 0), inclusive mergulhos."""
     x = y = None
     z = 1.0
+    modo = 0  # padrao do GRBL
     cortes = []
-    modo = None
-    linhas = [l.strip() for l in path.read_text(errors='replace').splitlines() if l.strip() and not l.startswith('(')]
-    for i, l in enumerate(linhas):
-        assert not re.match(r'G0?[23]\b', l), f'{path.name}: arco, nao avaliado'
-        if re.match(r'M0?3\b', l):
-            m = re.match(r'G0?4 P([\d.]+)', linhas[i + 1] if i + 1 < len(linhas) else '')
+    blocos = [w for w in (palavras(l.rstrip()) for l in path.read_text(errors='replace').splitlines()) if w]
+    for i, w in enumerate(blocos):
+        if ('M', 3) in w:
             # GRBL: P em segundos; P1000 esperaria mil segundos.
-            assert m and abs(float(m[1]) - espera) < 1e-6, f'{path.name}: falta G4 P{espera} depois do M03'
-        nx, ny, za = x, y, z
-        g = re.search(r'G0?([01])(?!\d)', l)
-        modo = int(g[1]) if g else modo
-        for k, v in re.findall(r'([XYZ])\s*(-?\d+\.?\d*)', l):
-            if k == 'X':
-                nx = float(v)
-            elif k == 'Y':
-                ny = float(v)
-            else:
-                z = float(v)
-        if modo == 0 and ((nx, ny) != (x, y) or z < za):
-            assert min(za, z) > 0, f'{path.name}: rapido com a ferramenta abaixada: {l}'
-        if (nx, ny) != (x, y):
-            if z < 0 and None not in (x, y):
-                cortes.append((x, y, nx, ny))
-        x, y = nx, ny
+            prox = dict(blocos[i + 1]) if i + 1 < len(blocos) else {}
+            assert prox.get('G') == 4 and abs(prox.get('P', -1) - espera) < 1e-6, \
+                f'{path.name}: falta G4 P{espera} depois do M03'
+        for k, v in w:
+            if k == 'G' and v in (0, 1):
+                modo = v
+        d = dict(w)
+        nx, ny, nz = d.get('X', x), d.get('Y', y), d.get('Z', z)
+        moveu = (nx, ny) != (x, y)
+        if modo == 0 and (moveu or nz < z):
+            assert min(z, nz) > 0, f'{path.name}: rapido com a ferramenta abaixada'
+        if min(z, nz) < 0 and (moveu or nz != z):
+            assert None not in (nx, ny), f'{path.name}: desce antes de posicionar X e Y'
+            # recorta a parte do movimento abaixo da superficie
+            t0, t1 = 0.0, 1.0
+            if z >= 0:
+                t0 = z / (z - nz)
+            if nz >= 0:
+                t1 = z / (z - nz)
+            ax, ay = (nx, ny) if x is None or y is None else (x, y)
+            cortes.append((ax + (nx - ax) * t0, ay + (ny - ay) * t0, ax + (nx - ax) * t1, ay + (ny - ay) * t1))
+        x, y, z = nx, ny, nz
     return cortes
 
 
