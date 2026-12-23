@@ -11,6 +11,8 @@
 | **Scripts** | [`make_indicator_pcb.py`](../../examples/make_indicator_pcb.py), [`kicad_esquematico_fios.py`](../../examples/kicad_esquematico_fios.py), [`solidworks_caixa_pcb.py`](../../examples/solidworks_caixa_pcb.py), [`bambu_fatiar_3mf.py`](../../examples/bambu_fatiar_3mf.py), [`cam/`](../../examples/cam/) |
 
 > Em 07/12/2026, o fluxo CAM do exemplo 3 também foi executado no FlatCAM Evo 1.12: importação Gerber/Excellon, geometrias, jobs CNC e oito G-codes exportados via CLI/headless. O CAM original desta página foi gerado no FlatCAM 8.991. Os G-codes do Evo não foram validados integralmente para execução e não houve fresagem. [Repositório FlatCAM Evo](https://github.com/MariusAdrian88/FlatCAM_Evo).
+>
+> **Atenção (22/12/2026):** nessa execução no Evo, o contorno usou `cutout -margin -0.025` e o caminho da fresa ficou dentro da placa. Não use aquele G-code de contorno; veja as [lições do Evo](../../skill/pcb-cam/references/flatcam-evo-dupla-face.md).
 
 > **100% feito por agentes de IA**, operando os programas no computador; a pessoa só descreveu o pedido e aprovou cada etapa. Planejamento e primeira versão do CAM da TTC450: **Codex**. Placa refeita, caixa, fatiamento, CAM final, render, animação e esta página: **Claude**. Revisão: **Codex**, **Antigravity (Gemini)** e **Qwen**.
 
