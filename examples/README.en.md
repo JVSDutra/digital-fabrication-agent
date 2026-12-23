@@ -20,6 +20,7 @@ The three examples from the [README](../README.en.md), run on the computer on 20
 | `cam/*.py` | 3 | main | FlatCAM 8.991 | Gerber import, CAM with the library in `config/`, traced export and G-code validation |
 | `FlatCAM Evo CAM` | 3 | supplemental | FlatCAM Evo 1.12 | Gerber/Excellon, geometry, CNC jobs, and eight G-code files via CLI/headless; toolpaths not fully validated for execution |
 | `cam/conferir_gcode.py` | 3 | supplemental | Python 3 | checks GRBL G-code: spindle dwell, rapids, outline outside the board, and skew |
+| `cam/girar_face_b.py` | 3 | supplemental | Python 3 | rotates face B G-code when the flipped board sits crooked, keeping skew and zero |
 | `render_models.py` | support | support | Blender | technical render and STL envelope |
 
 The CAM parameters in `config/ttc450-ferramentas.json` belong to one specific machine; measure and replace them with yours.
