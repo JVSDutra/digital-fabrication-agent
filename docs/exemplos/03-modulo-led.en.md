@@ -10,6 +10,8 @@
 | **Scripts** | [`make_indicator_pcb.py`](../../examples/make_indicator_pcb.py), [`kicad_esquematico_fios.py`](../../examples/kicad_esquematico_fios.py), [`solidworks_caixa_pcb.py`](../../examples/solidworks_caixa_pcb.py), [`bambu_fatiar_3mf.py`](../../examples/bambu_fatiar_3mf.py), [`cam/`](../../examples/cam/) |
 
 > On 2026-12-07, the example 3 CAM workflow was also run in FlatCAM Evo 1.12: Gerber/Excellon import, geometry, CNC jobs, and eight G-code files exported via CLI/headless. The original CAM on this page was generated in FlatCAM 8.991. The Evo G-code was not fully validated for execution, and no milling was performed. [FlatCAM Evo repository](https://github.com/MariusAdrian88/FlatCAM_Evo).
+>
+> **Warning (2026-12-22):** in that Evo run the outline used `cutout -margin -0.025` and the cutter path ran inside the board. Do not use that outline G-code; see the [Evo notes (Portuguese)](../../skill/pcb-cam/references/flatcam-evo-dupla-face.md).
 
 > **100% made by AI agents**, operating the applications on the computer; the person only described the request and approved every step. Planning and first version of the TTC450 CAM: **Codex**. Redone board, enclosure, slicing, final CAM, render, animation and this page: **Claude**. Review: **Codex**, **Antigravity (Gemini)** and **Qwen**.
 

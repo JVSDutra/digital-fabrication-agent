@@ -19,6 +19,7 @@ The three examples from the [README](../README.en.md), run on the computer on 20
 | `orca_example_enclosure.py` | 3 (Orca version) | alternative | OrcaSlicer (Design tab) | enclosure made in Orca's CAD; superseded by the SolidWorks one for a 2 mm board |
 | `cam/*.py` | 3 | main | FlatCAM 8.991 | Gerber import, CAM with the library in `config/`, traced export and G-code validation |
 | `FlatCAM Evo CAM` | 3 | supplemental | FlatCAM Evo 1.12 | Gerber/Excellon, geometry, CNC jobs, and eight G-code files via CLI/headless; toolpaths not fully validated for execution |
+| `cam/conferir_gcode.py` | 3 | supplemental | Python 3 | checks GRBL G-code: spindle dwell, rapids, outline outside the board, and skew |
 | `render_models.py` | support | support | Blender | technical render and STL envelope |
 
 The CAM parameters in `config/ttc450-ferramentas.json` belong to one specific machine; measure and replace them with yours.
